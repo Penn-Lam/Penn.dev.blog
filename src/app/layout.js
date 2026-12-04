@@ -35,15 +35,16 @@ const paperMono = localFont({
 })
 
 // 全站界面字体：iA 官方可变字重版（wght 400–700；官方 TTF 只做无损 WOFF2 封装，未改字形与轴），typography 的 400/500/600/700 都是真字重。
-// 首屏必用，所以预加载并用 swap。静态 TTF 只留给 lib/fonts.js 生成 OG 图（Satori 不读 WOFF2 和可变字体）。
+// display: 'optional' 是首页性能约定（daa3723，home-performance.test.js 守着）：字体不拖首屏渲染，没赶上就用系统字体。
+// 静态 TTF 只留给 lib/fonts.js 生成 OG 图（Satori 不读 WOFF2 和可变字体）。
 const iaWriterQuattroS = localFont({
   src: [
     { path: '../assets/fonts/iAWriterQuattroV.woff2', weight: '400 700', style: 'normal' },
     { path: '../assets/fonts/iAWriterQuattroV-Italic.woff2', weight: '400 700', style: 'italic' }
   ],
   variable: '--font-ia-writer-quattro-s',
-  display: 'swap',
-  preload: true
+  display: 'optional',
+  preload: false
 })
 
 const fzPingXianYaSong = localFont({
