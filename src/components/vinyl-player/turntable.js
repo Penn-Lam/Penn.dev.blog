@@ -10,12 +10,14 @@ import { NETEASE_PLAYLIST_ID } from '@/lib/constants'
 import styles from './turntable.module.css'
 import { useTurntable } from './turntable-context'
 import { useMeting } from './use-meting'
+import { VinylRecord } from './vinyl-record'
 
 /**
- * [INPUT]: 依赖 ./turntable-context 的 useTurntable；依赖 ./use-meting 的 useMeting；依赖 @/lib/constants 的 NETEASE_PLAYLIST_ID；依赖 next/script 按需加载 APlayer 与 MetingJS；依赖 BoardUI 的 IconButton；依赖 public/turntable 的 body.webp 与 arm.webp
+ * [INPUT]: 依赖 ./turntable-context 的 useTurntable；依赖 ./use-meting 的 useMeting；依赖 ./vinyl-record 的 VinylRecord；依赖 @/lib/constants 的 NETEASE_PLAYLIST_ID；依赖 next/script 按需加载 APlayer 与 MetingJS；依赖 BoardUI 的 IconButton；依赖 public/turntable 的 body.webp 与 arm.webp
  * [OUTPUT]: 对外提供 Turntable 组件
- * [POS]: vinyl-player 的唱机，放在 /bookmarks/music 顶部。外形是一台方形的浅灰唱机：居中的彩胶唱片、右上角的白色唱臂、左下角的音量旋钮。
- *        机身（含旋钮）和唱臂是设计稿导出的原图（public/turntable/），唱片、刻度和铭牌是这里画的，因为它们会变。
+ * [POS]: vinyl-player 的唱机，放在 /bookmarks/music 顶部。外形是一台方形的浅灰唱机：居中的唱片、右上角的白色唱臂、左下角的音量旋钮。
+ *        机身（含旋钮）和唱臂是设计稿导出的原图（public/turntable/），刻度和铭牌是这里画的，因为它们会变。
+ *        转盘上的唱片用 VinylRecord，和黑胶柜封套里的那张是同一种画法：片芯印当前这首歌的封面。
  *        唱机放的是站点的网易云歌单。架上的唱片是歌单里的歌：把一张拖上来（或点一下），唱机跳到那一首；歌单播到下一首时，转盘上的唱片跟着换。
  *        点唱片本身是播放/暂停，旋钮调音量。
  *        歌单从本站的 /api/playlist 取，不走 Meting 公共接口。某一首这位访客取不到音频时，播放器自己跳到下一首，这里把架上对应的那张记成不可播。
@@ -202,12 +204,8 @@ export function Turntable() {
           disabled={isArmed && !isReady}
           aria-label={isPlaying ? 'Pause' : 'Play'}
         >
-          <span
-            className={styles.spin}
-            data-cover={cover ? '' : undefined}
-            style={cover ? { '--cover': `url("${cover}")` } : undefined}
-          >
-            <span className={styles.label} />
+          <span className={styles.spin}>
+            <VinylRecord coverUrl={cover} />
           </span>
         </button>
 

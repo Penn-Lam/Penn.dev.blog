@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖调用方设置的 --tilt（画挂歪的角度）、--cloth-hue（布面封皮色相）、--sleeve-hue（素色封套色相）；依赖 PointerTilt 写在 li 上的 --px、--py；
  *          依赖 vinyl-record.module.css 认的 --vinyl-size；依赖 globals.css 的 --ease-spring
- * [OUTPUT]: 对外提供画廊墙（.wall 起）、书架（.bookshelf 起）、唱片架（.crate 起）三组类名
+ * [OUTPUT]: 对外提供画廊墙（.wall 起）、书架（.bookshelf 起）、黑胶柜（.cabinetTop、.cabinet 起）三组类名；书脊文字的分列与分段类名 spineColumn / spineHan / spineLatin / spineTcy
  * [POS]: components/shelves 的全部样式。三种陈列共用一个原则：只画实物，不加卡片、标签和说明文字。
  *        交互也按实物来：画绕钉子摆动、玻璃反光跟着指针走；书被抽出时两边的书让开；黑胶从封套里滑出来转。
  *        木头、纸、塑料的颜色是材质本身的颜色，写成字面值；文字颜色仍用站点的语义变量。
@@ -241,12 +241,14 @@
 
 /* ==========================================================================
    书架
+   书脊朝外排在层板上，一层板上只有一本封面朝外。每本书是一个立体：书脊面和封面面互相垂直，
+   绕左边转 90 度就从书脊换成封面。姿态由 bookshelf-rows.js 每帧写进 transform，这里不写过渡。
    层板画在一个铺满书架的背景层上：背景按行高平铺，每一行自上而下是 留白、书、层板、层板的影子。
    影子和层板在同一行里，所以第一层上方不会多出一道影子，最后一层下方也有影子。
    ========================================================================== */
 
 .bookshelf {
-  --book-h: 164px;
+  /* --book-h、--cover-w、--open-reserve 由 bookshelf.js 按 book-pose.js 的尺寸写在元素上 */
   /* 层板：上面一条是板面，下面一条是板的正面 */
   --plank-top: 5px;
   --plank-front: 9px;
@@ -264,12 +266,13 @@
 
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  grid-auto-rows: var(--row);
-  column-gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 1px;
   margin: 0;
-  padding: 0 14px;
+  /* 右边留出一本封面的位置：每层按书脊宽度折行，打开的那本比书脊宽，这段空位保证它不顶出层板 */
+  padding: 0 calc(18px + var(--open-reserve)) 0 18px;
   list-style: none;
 }
 
@@ -278,7 +281,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
+  background:
+    /* 木纹：wood-grain.js 拼的透明底纹理，只有层板那一条有内容；变量没到时这一层为空 */
+    var(--wood-planks, none) 0 0 / 100% calc(var(--row) * var(--wood-rows, 1)),
+    linear-gradient(
       180deg,
       transparent var(--plank-y0),
       /* 板面：浅色，受光 */ #efe1c9 var(--plank-y0),
@@ -367,71 +373,195 @@
   pointer-events: none;
 }
 
-/* 书立在板面上：书底压进板面 2px，看起来是站在板上而不是贴在板的正面 */
-.bookSlot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: calc(var(--under) + var(--plank-front) + 2px);
-}
-
-.book {
+/* 占位：宽度是书脊宽加一点歪斜的余量，高度是一整层。书实际占的宽度变化时靠 translateX 补，不重排 */
+.bookFrame {
   position: relative;
-  display: block;
+  z-index: 1;
+  flex: none;
+  height: var(--row);
+}
+
+.bookFrame[data-open] {
+  z-index: 2;
+}
+
+/* 书立在板面上：书底压进板面 2px，看起来是站在板上而不是贴在板的正面 */
+.bookLift {
+  position: absolute;
+  bottom: calc(var(--under) + var(--plank-front) + 2px);
+  left: 0;
+  width: 100%;
   height: var(--book-h);
-  aspect-ratio: 2 / 3;
-  border-radius: 2px 3px 3px 2px;
+  perspective: 1200px;
+  transition: transform 180ms var(--ease-swift, ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bookFrame:not([data-open]):hover .bookLift {
+    transform: translateY(-5px);
+  }
+}
+
+/* 书落在层板上的一小团影子，宽度跟着书实际占的宽度缩放 */
+.bookShadow {
+  position: absolute;
+  bottom: calc(var(--under) + var(--plank-front) - 1px);
+  left: 0;
+  width: var(--cover-w);
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(27 22 17 / 0.38) 0%, rgb(27 22 17 / 0.16) 48%, transparent 84%);
+  transform: scaleX(var(--shadow-scale, 0.2));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.bookInner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cover-w);
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  /* 脚本接管之前先书脊朝外，和服务端渲染出的排布一致 */
+  transform: rotateY(90deg);
+  will-change: transform;
+}
+
+/* 封面：在书脊厚度的深处，translateZ 由 bookshelf.js 按书脊宽写入 */
+.bookFace {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 2px 4px 4px 2px;
   background: #e9e4d8;
-  /* 右侧四道是书页，最后一道是落在层板上的影子 */
   box-shadow:
-    1.5px 0 0 #f6f2e8,
-    3px 0 0 #d6d0c2,
-    4.5px 0 0 #f6f2e8,
-    6px 0 0 #c9c2b2,
-    10px 4px 10px -2px rgb(0 0 0 / 0.3);
-  transform-origin: 0 100%;
-  transform: perspective(700px) rotateY(-16deg);
-  transition: transform 0.8s var(--ease-spring);
+    0 0 0 0.5px rgb(0 0 0 / 0.09),
+    1px 2px 3px -1px rgb(27 22 17 / 0.2),
+    4px 9px 16px -9px rgb(27 22 17 / 0.3);
+  backface-visibility: hidden;
   outline: none;
+  user-select: none;
 }
 
-/* 抽出来：转正、抬高、稍微放大 */
-.book:hover,
-.book:focus-visible {
-  transform: perspective(700px) rotateY(0deg) translateY(-14px) scale(1.04);
-}
-
-/* 被抽出的书的左右两本各往外让一点。只限同一层板：由 bookshelf-rows.js 判断后打上 data-lean */
-.bookSlot[data-lean='left'] .book {
-  transform: perspective(700px) rotateY(-16deg) rotate(-2.5deg) translateX(-3px);
-}
-
-.bookSlot[data-lean='right'] .book {
-  transform: perspective(700px) rotateY(-16deg) rotate(2.5deg) translateX(5px);
-}
-
-.book:focus-visible {
+.bookFace:focus-visible {
   outline: 2px solid var(--color-border-focus-ring);
   outline-offset: 3px;
 }
 
-/* 书脊一侧的高光与压痕 */
-.book::after {
-  content: '';
+/* 书脊：从书的左边向里折 90 度的一个面，也是选书的按钮 */
+.bookSpine {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.3),
-    rgb(255 255 255 / 0) 3%,
-    rgb(0 0 0 / 0.2) 5.5%,
-    rgb(0 0 0 / 0) 10%,
-    transparent 90%,
-    rgb(0 0 0 / 0.1)
-  );
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
-  pointer-events: none;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 2px;
+  /* 自上而下三层：书脊的弧面高光、浅色纸纹（正片叠底）、中灰纸纹（柔光），底下是书脊色。
+     两张纸纹由 spine-texture.js 渲染后写进变量；变量没到时两层为空，书脊是平色 */
+  background-color: var(--spine-color);
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.12), transparent 35%, rgb(255 255 255 / 0.12) 75%, rgb(0 0 0 / 0.08)),
+    var(--spine-paper, none), var(--spine-grain, none);
+  background-position:
+    0 0,
+    var(--spine-texture-x, 0) var(--spine-texture-y, 0),
+    var(--spine-texture-x, 0) var(--spine-texture-y, 0);
+  background-size:
+    auto,
+    256px 256px,
+    256px 256px;
+  background-blend-mode: normal, multiply, soft-light;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  color: var(--spine-ink);
+  font: inherit;
+  line-height: 1;
+  /* 按钮默认把文字居中；竖排时居中的是纵向，书名要从书脊顶部起排 */
+  text-align: start;
+  transform: rotateY(-90deg);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.bookSpine:focus-visible {
+  outline: 2px solid var(--color-border-focus-ring);
+  outline-offset: 2px;
+}
+
+.spineTitle,
+.spineAuthor {
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  /* 汉字直立，西文整词顺时针侧转、从上往下读；切段和字号见 lib/book-spine.js 的 spineRuns、spineType */
+  text-orientation: mixed;
+  line-height: 1.1;
+}
+
+/* 书名只排一列，字号由 spineType 按长度算好，书名和作者全名都放得下 */
+.spineTitle {
+  flex: 1;
+  min-height: 0;
+  font-size: var(--spine-title-size, 12px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 作者印全名，小字；一列或两列由 spineType 算好，每列一个 .spineColumn */
+.spineAuthor {
+  flex: none;
+  font-size: var(--spine-author-size, 8px);
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+/* 竖排里块就是列：第二列排在第一列左边 */
+.spineColumn {
+  display: block;
+}
+
+.spineColumn + .spineColumn {
+  margin-block-start: 0.25em;
+}
+
+/* 汉字段：中文衬线字体，竖排标点由字体的 vert 特性换成竖排字形 */
+.spineHan {
+  font-family: var(--font-serif);
+  letter-spacing: 0.08em;
+}
+
+/* 西文段：先西后中，用界面字体；整词侧转，不拆字母 */
+.spineLatin {
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
+}
+
+/* 直立的汉字和侧转的西文之间沿竖排方向留一点空，两种朝向不贴在一起；纵中横和汉字一样占整格，不另留空 */
+.spineColumn > .spineLatin + *,
+.spineColumn > * + .spineLatin {
+  margin-inline-start: 0.2em;
+}
+
+/* 中文书脊上的西文跟汉字同重：方正屏显雅宋只有 400，西文用 500 会比旁边的汉字黑 */
+.spineTitle .spineLatin,
+.spineTitle .spineTcy {
+  font-weight: 400;
+}
+
+/* 纵中横：两位以内的西文、数字和问号叹号直立并排，占一个字位 */
+.spineTcy {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-combine-upright: all;
 }
 
 .bookCover,
@@ -476,42 +606,133 @@
 }
 
 /* ==========================================================================
-   唱片架
+   黑胶柜
+   唱机摆在柜子上方；柜子是一块顶板、两块侧板、几层隔板和两条腿，木色和书架的层板相同。
+   柜子里的唱片和书架上的书是同一种摆法，直接用书架的 .bookFrame、.bookLift、.bookInner、.bookFace、.bookSpine：
+   .crate 提供它们要的变量（--row、--under、--plank-front、--book-h、--cover-w），姿态由 bookshelf-rows.js 写。
+   这里只写柜体、封套正面的纸感和黑胶。
    ========================================================================== */
 
-.crate {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 48px 16px;
-  margin: 0;
-  padding: 12px 0 0;
-  list-style: none;
+.cabinetTop {
+  padding: 4px 0 36px;
 }
 
-.record {
-  --sleeve-size: 168px;
+.cabinet {
+  --side: 12px;
+
+  position: relative;
+  /* 底下留给两条腿 */
+  padding: 0 var(--side) 26px;
+  border-radius: 6px 6px 0 0;
+  background:
+    /* 腿：上宽下窄，靠渐变的斜边画出来 */
+    linear-gradient(94deg, transparent 22%, #9c7f58 24%, #b0926a 76%, transparent 78%) 28px 100% / 20px 26px no-repeat,
+    linear-gradient(86deg, transparent 22%, #b0926a 24%, #9c7f58 76%, transparent 78%) calc(100% - 28px) 100% / 20px 26px
+      no-repeat,
+    /* 侧板 */
+    linear-gradient(90deg, #e3d0af, #d2b78d var(--side), transparent var(--side)) 0 0 / 100% calc(100% - 26px) no-repeat,
+    linear-gradient(270deg, #d8bf97, #c6a87d var(--side), transparent var(--side)) 0 0 / 100% calc(100% - 26px) no-repeat;
+}
+
+/* 顶板：比柜身两边各宽出一点 */
+.cabinet::before {
+  content: '';
+  display: block;
+  height: 14px;
+  margin: 0 calc(var(--side) * -1 - 6px);
+  border-radius: 5px;
+  background:
+    var(--wood-grain, none) 0 0 / 100% 180px,
+    linear-gradient(180deg, #f5ead6 0 1px, #e6d3b3 1px, #cdb088 calc(100% - 1px), #b0926a calc(100% - 1px));
+  box-shadow: 0 6px 10px -6px rgb(74 50 24 / 0.35);
+}
+
+.crate {
+  /* --book-h、--cover-w、--open-reserve 由 record-shelf.js 按 book-pose.js 的 RECORD 写在元素上 */
+  /* 隔板：上面一条是板面，下面一条是板的正面 */
+  --plank-top: 6px;
+  --plank-front: 12px;
+  /* 隔板的影子画在下一层的背板上，行内不另留高度 */
+  --under: 0px;
+  /* 封套上方留的空 */
+  --head: 26px;
+  --row: calc(var(--head) + var(--book-h) + var(--plank-top) + var(--plank-front));
+  /* 黑胶平时露出封套多少、悬停时再滑出到多少 */
+  /* 滑出的距离不能超过 book-pose.js 的 RECORD.openExtra，否则黑胶盖住后面的侧脊 */
+  --peek: 36px;
+  --pull: 52px;
+  --pad: 14px;
 
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 1px;
+  margin: 0;
+  /* 右边留出一张封套正面加滑出的黑胶的位置：每层按侧脊宽度折行，打开的那张比侧脊宽 */
+  padding: 0 calc(var(--pad) + var(--open-reserve)) 0 var(--pad);
+  list-style: none;
+  background:
+    /* 木纹：铺满一整层，隔板和背板都有；变量没到时这一层为空 */
+    var(--wood-planks, none) 0 0 / 100% calc(var(--row) * var(--wood-rows, 1)),
+    /* 隔板 */
+    linear-gradient(
+        180deg,
+        transparent calc(100% - var(--plank-front) - var(--plank-top)),
+        #efe1c9 calc(100% - var(--plank-front) - var(--plank-top)),
+        #e3d0af calc(100% - var(--plank-front)),
+        #f5ead6 calc(100% - var(--plank-front)),
+        #f5ead6 calc(100% - var(--plank-front) + 1px),
+        #d8bf97 calc(100% - var(--plank-front) + 1px),
+        #c6a87d calc(100% - 1px),
+        #b0926a calc(100% - 1px)
+      )
+      0 0 / 100% var(--row),
+    /* 上一层隔板和两块侧板投在背板上的影子 */
+    linear-gradient(180deg, rgb(46 28 10 / 0.5), rgb(46 28 10 / 0.2) 22px, rgb(46 28 10 / 0.04) 80px, transparent 120px) 0
+      0 / 100% var(--row),
+    linear-gradient(90deg, rgb(46 28 10 / 0.3), transparent 36px, transparent calc(100% - 36px), rgb(46 28 10 / 0.3)),
+    /* 背板：柜子里面，比外面的木头暗 */
+    #b1946a;
 }
 
-.jacket {
-  position: relative;
-  width: var(--sleeve-size);
-  height: var(--sleeve-size);
+/* 窄屏：bookshelf-rows.js 换成小封套时加 data-compact。滑出距离不能超过 RECORD_COMPACT.openExtra */
+.crate[data-compact] {
+  --peek: 22px;
+  --pull: 30px;
+  --pad: 8px;
+  --head: 20px;
 }
 
-/* 黑胶在封套后面的位置；滑出多少由它管，拖拽位移由里面的 .discHandle 管 */
+.cabinet:has(.crate[data-compact]) {
+  --side: 8px;
+}
+
+/* 有黑胶被拿起、在飞或在转盘上的那一格浮到最上层：黑胶要盖过别的封套和唱机 */
+.crate .bookFrame:has([data-lifted]) {
+  z-index: 60;
+}
+
+/* 黑胶在封套后面：只有正面朝外的那张露出来。滑出多少由它管，拖拽位移由里面的 .discHandle 管 */
 .discSlot {
-  --vinyl-size: calc(var(--sleeve-size) - 10px);
+  --vinyl-size: calc(var(--book-h) - 10px);
 
   position: absolute;
-  top: 5px;
+  bottom: calc(var(--plank-front) + 2px + 5px);
   left: 0;
-  transform: translateX(38px);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(var(--peek));
   transition: transform 0.8s var(--ease-spring);
+}
+
+/* 封套转到正面之后黑胶才露出来 */
+.bookFrame[data-open] .discSlot {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    transform 0.8s var(--ease-spring),
+    opacity 0.25s ease 0.45s,
+    visibility 0s 0.45s;
 }
 
 /* 站点对链接和按钮里的块级元素有 display:inline 的全局规则，这里显式还原 */
@@ -520,14 +741,14 @@
   display: block;
 }
 
-.record:hover .discSlot,
-.record:focus-within .discSlot {
-  transform: translateX(74px);
+.bookFrame[data-open]:hover .discSlot,
+.bookFrame[data-open]:focus-within .discSlot {
+  transform: translateX(var(--pull));
 }
 
 /* 悬停时黑胶一直转 */
-.record:hover .discSlot > :not(.discHandle),
-.record:hover .discHandle > * {
+.bookFrame[data-open]:hover .discSlot > :not(.discHandle),
+.bookFrame[data-open]:hover .discHandle > * {
   animation: disc-spin 2.4s linear infinite;
 }
 
@@ -537,10 +758,14 @@
   }
 }
 
-/* 被拿起、在飞、或已经在转盘上：停在滑出的位置并浮到最上层，这样位移只由拖拽决定 */
+/* 被拿起、在飞、或已经在转盘上：停在滑出的位置并盖过自己的封套，这样位移只由拖拽决定。
+   它的封套转回侧脊后它仍然可见：从转盘飞回来时看得到它落回原位 */
 .discSlot[data-lifted] {
-  z-index: 60;
-  transform: translateX(74px);
+  z-index: 3;
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(var(--pull));
+  transition: transform 0.8s var(--ease-spring);
 }
 
 .discHandle {
@@ -570,25 +795,10 @@
   outline-offset: 3px;
 }
 
-/* 封套跟着指针略微转向 */
+/* 封套正面：在 .bookFace 之上改成纸封套的方角和底色 */
 .sleeve {
-  position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-  border-radius: 3px;
+  border-radius: 2px;
   background: #ddd6c8;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.14),
-    0 1px 2px rgb(0 0 0 / 0.2),
-    calc(var(--px, 0) * -8px) calc(14px + var(--py, 0) * -6px) 22px -10px rgb(0 0 0 / 0.32);
-  transform: perspective(800px) rotateX(calc(var(--py, 0) * -6deg)) rotateY(calc(var(--px, 0) * 8deg));
-  outline: none;
-}
-
-.sleeve:focus-visible {
-  outline: 2px solid var(--color-border-focus-ring);
-  outline-offset: 3px;
 }
 
 /* 纸面反光、唱片在封套上磨出的圆痕、右侧开口的暗边 */
@@ -627,27 +837,17 @@
   overflow-wrap: anywhere;
 }
 
-.recordTitle {
-  max-width: var(--sleeve-size);
-  overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hanger,
-  .book,
+  .bookLift,
   .discSlot {
     transition: none;
   }
 
   .hanger:hover,
   .hanger:focus-visible,
-  .record:hover .discSlot > :not(.discHandle),
-  .record:hover .discHandle > * {
+  .bookFrame[data-open]:hover .discSlot > :not(.discHandle),
+  .bookFrame[data-open]:hover .discHandle > * {
     animation: none;
   }
 }

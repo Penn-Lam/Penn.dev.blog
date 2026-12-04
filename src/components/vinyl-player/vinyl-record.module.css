@@ -1,93 +1,76 @@
-/* 黑胶唱片：纹路 + 标签 + 旋转动画 */
+/**
+ * [INPUT]: 依赖调用方设置的 --vinyl-size（唱片直径，默认 140px）；依赖 vinyl-record.js 写入的 --cover（片芯封面图）
+ * [OUTPUT]: 对外提供 .record、.label 两个类名，供 vinyl-record.js 使用
+ * [POS]: vinyl-player 的唱片样式，全站只有这一种唱片画法。所有尺寸按直径的百分比写，所以 150px 的架上唱片和 180px 的转盘唱片比例相同。
+ *        这里没有动画：架上悬停时转、转盘上播放时转，都由调用方在外层加。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 
 .record {
   position: relative;
-  /* 调用方可用 --vinyl-size 改尺寸，默认 140px */
+  display: block;
   width: var(--vinyl-size, 140px);
-  height: var(--vinyl-size, 140px);
+  aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(45deg, #333, black, #555, black, #333);
-  cursor: default;
-  transform: rotate(0deg);
-  transition: transform 0.3s ease-out;
+  /* 盘面：几圈深浅不同的色带代表曲目之间的间隔 */
+  background: radial-gradient(
+    circle,
+    #0d0d0d 0 27%,
+    #181818 27.5% 46%,
+    #101010 46.5% 47.5%,
+    #171717 48% 70%,
+    #0f0f0f 70.5% 71.5%,
+    #161616 72% 96%,
+    #202020 96.5% 100%
+  );
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5);
 }
 
-.record[role='button'] {
-  cursor: pointer;
-}
-
-/* 唱片纹路 */
+/* 纹路：很细很淡，只在反光里隐约看得到 */
 .record::before {
   content: '';
   position: absolute;
   inset: 0;
-  margin: auto;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle at center, black 2px, transparent 4px);
+  background: repeating-radial-gradient(circle, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 3px);
 }
 
-/* 内圈暗区 */
+/* 盘面上两道对称的反光，边缘是渐隐的 */
 .record::after {
   content: '';
   position: absolute;
   inset: 0;
-  margin: auto;
-  width: 55%;
-  height: 55%;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.35);
+  background: conic-gradient(
+    from 20deg,
+    rgb(255 255 255 / 0.14),
+    rgb(255 255 255 / 0.03) 7%,
+    transparent 14%,
+    transparent 43%,
+    rgb(255 255 255 / 0.04) 47%,
+    rgb(255 255 255 / 0.11) 51%,
+    rgb(255 255 255 / 0.03) 56%,
+    transparent 63%,
+    transparent 92%,
+    rgb(255 255 255 / 0.05) 96%,
+    rgb(255 255 255 / 0.14)
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
-/* 中心标签 */
+/* 片芯：最上面是中心孔，中间是封面，最下面是红色底。封面取不到时露出红色底，不会是空的 */
 .label {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 38%;
-  height: 38%;
+  inset: 32%;
+  z-index: 1;
+  display: block;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1a1a2e, #16213e);
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  z-index: 2;
-  overflow: hidden;
-  padding: 4px;
-}
-
-/* 主轴 */
-.spindle {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
-  z-index: 3;
-}
-
-/* 旋转动画 */
-.spinning {
-  animation: spin 4s linear infinite;
-}
-
-.stopping {
-  animation: spinStop 1.5s ease-out forwards;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes spinStop {
-  to {
-    transform: rotate(120deg);
-  }
+  background:
+    radial-gradient(circle, #f4f4f2 0 8%, rgb(0 0 0 / 0.5) 8.5% 10.5%, transparent 11%),
+    var(--cover, none) center / cover no-repeat,
+    conic-gradient(from 210deg, #e00b0b, #a80000 20%, #d90a0a 42%, #f01818 55%, #b00303 76%, #e00b0b);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.18),
+    0 0 6px rgb(0 0 0 / 0.3);
 }

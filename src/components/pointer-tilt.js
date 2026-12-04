@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 /**
  * [INPUT]: 依赖 react 的 useRef、useEffect；依赖浏览器的 pointer 事件与 requestAnimationFrame
  * [OUTPUT]: 对外提供 PointerTilt 组件
- * [POS]: components/ 的指针跟随底座，拟物件共用：Stack 的卡带、画廊墙的画框、唱片架的封套。
+ * [POS]: components/ 的指针跟随底座，拟物件共用：Stack 的卡带、画廊墙的画框。
  *        它只做一件事：把指针在自身范围内的位置写成两个 CSS 变量 --px、--py（范围 -1 到 1，中心为 0），并用逐帧插值让数值平滑变化。
  *        倾斜多少度、高光怎么动，由各自的样式表用这两个变量决定。变量写在外层元素上，倾斜做在内层元素上，外层的边界不随倾斜变化，不会抖。
  *        触屏设备和开启“减少动态效果”的用户不启用。

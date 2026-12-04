@@ -18,7 +18,7 @@ import { sortByProperty } from '@/lib/utils'
 /**
  * [INPUT]: 依赖 @/lib/bookmark-collections 的 getBookmarkCollections；依赖 @/lib/local-shelves 的 getLocalShelfItems；依赖 @/lib/netease 的 getPlaylistRecords；依赖 @/lib/bookshelf 的 getBookshelfBooks；依赖 @/lib/raindrop 的 getBookmarkItems；依赖 @/lib/constants 的 BOOKMARK_SHELVES；依赖 @/components/shelves 的 BookmarkShelf 与 @/components/bookmark-list 的 BookmarkList
  * [OUTPUT]: 默认导出 CollectionPage、generateStaticParams、generateMetadata
- * [POS]: /bookmarks/[slug] 路由。收藏夹有四种来源：画廊墙（Art，本地条目）、唱片架（Music，网易云歌单里的歌）、书架（books，微信读书优先）、
+ * [POS]: /bookmarks/[slug] 路由。收藏夹有四种来源：画廊墙（Art，本地条目）、黑胶柜（Music，网易云歌单里的歌）、书架（books，微信读书优先）、
  *        其余 Raindrop 收藏夹。前两种用实物陈列，一次铺开，不带标签筛选；第三种沿用卡片列表，带标签筛选和分页。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -59,7 +59,7 @@ async function fetchData(slug) {
   }
 }
 
-// 唱片架摆网易云歌单里的歌，取不到时才退回本地的 music.json；画廊墙是本地条目；书架走微信读书
+// 黑胶柜摆网易云歌单里的歌，取不到时才退回本地的 music.json；画廊墙是本地条目；书架走微信读书
 async function fetchShelfItems(shelfKind, slug, collectionId) {
   if (shelfKind === 'records') return (await getPlaylistRecords()) ?? getLocalShelfItems(slug)
 

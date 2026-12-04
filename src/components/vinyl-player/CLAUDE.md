@@ -4,12 +4,12 @@
 /bookmarks/music 顶部的唱机，以及全站共用的黑胶唱片外观。侧栏不再有播放器。
 
 ## 成员清单
-turntable.js: 客户端组件，唱机本体。方形浅灰机身、居中的彩胶唱片（点它播放/暂停）、右上角白色唱臂、左下角音量旋钮；机身旁边是曲名和上一首/播放/下一首/退出四个键；按需加载 APlayer 与 MetingJS。
-turntable-context.js: 客户端组件，`TurntableProvider` 与 `useTurntable`。唱机和唱片架上的唱片靠它共享“转盘上是哪张、转盘在哪、有没有唱片被拿着、哪些唱片这位访客播不了”。
-turntable.module.css: 唱机样式。材质不在这里画，只负责摆放、会变的部件（唱片、刻度、铭牌）和动效；部件按机身边长的百分比定位，数值量自原图。
+turntable.js: 客户端组件，唱机本体。方形浅灰机身、居中的唱片（点它播放/暂停）、右上角白色唱臂、左下角音量旋钮；机身旁边是曲名和上一首/播放/下一首/退出四个键；按需加载 APlayer 与 MetingJS。
+turntable-context.js: 客户端组件，`TurntableProvider` 与 `useTurntable`。唱机和黑胶柜上的唱片靠它共享“转盘上是哪张、转盘在哪、有没有唱片被拿着、哪些唱片这位访客播不了”。
+turntable.module.css: 唱机样式。材质不在这里画，只负责摆放、会变的部件（刻度、铭牌）和动效；部件按机身边长的百分比定位，数值量自原图。上下外边距为 0，留空由摆放唱机的一方决定。
 use-meting.js: MetingJS 桥接 hook，隐藏 `<meting-js>` Web Component，暴露播放控制和音量，并把“这一首取不到音频”报给唱机。换音源靠 `sourceKey` 重建实例。
-vinyl-record.js: 纯展示组件，黑胶唱片 DOM 结构（纹路、标签、主轴）。唱片架上封套里的黑胶（`shelves/record-disc.js`）用它；唱机上的唱片是 turntable 自己画的彩胶。
-vinyl-record.module.css: 唱片纹路渐变与标签排版；尺寸由调用方的 `--vinyl-size` 决定，默认 140px。
+vinyl-record.js: 纯展示组件，全站唯一的唱片画法（盘面、纹路、反光、片芯、中心孔）。黑胶柜封套里的黑胶（`shelves/record-disc.js`）和唱机转盘上的唱片（`turntable.js`）都用它。
+vinyl-record.module.css: 唱片样式，尺寸全部按直径的百分比写；直径由调用方的 `--vinyl-size` 决定，默认 140px。这里没有动画，转动由调用方在外层加。
 
 ## 音源
 唱机始终放站点的网易云歌单，id 是 `lib/constants.js` 的 `NETEASE_PLAYLIST_ID`（环境变量 `NEXT_PUBLIC_NETEASE_PLAYLIST_ID`）。
@@ -25,7 +25,7 @@ vinyl-record.module.css: 唱片纹路渐变与标签排版；尺寸由调用方�
 机身（含投影和旋钮）与唱臂是从 Figma 社区文件 Vinyl player component (Community) 的设计稿里导出的原图，放在 `public/turntable/`。原稿上的作者标志和唱片封面没有用。
 出处：Lotta Anidi，https://www.figma.com/community/file/1650279101562799100/vinyl-player-component ，许可 CC BY 4.0。许可要求署名并注明改动，所以唱机旁边那行 “Turntable design by Lotta Anidi, adapted, CC BY 4.0” 不能删。
 导出方法见 `public/CLAUDE.md`。机身拼缝的强度是原稿的一半。
-有封面时整张唱片印封面；没有封面时是黑胶。
+唱片只有一种画法：黑胶盘面，片芯印封面；没有封面或封面取不到时片芯是红色。架上和转盘上不许各画一套，否则唱片飞上转盘的瞬间会变样。
 旋钮是真的音量：拖动、方向键都能调，刻度亮到当前音量为止。
 APlayer 只有 `on` 没有 `off`：不要在清理函数里解绑事件，旧实例随 `<meting-js>` 卸载而销毁。
 播放脚本在第一次按播放或放上唱片后才加载；离开页面声音即停。
