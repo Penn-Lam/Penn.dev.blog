@@ -9,7 +9,7 @@ shared-metadata.js: 标题、描述、OG，以及 16/32 PNG 与 apple-touch-icon
 manifest.js: 生成 `/manifest.webmanifest`，只放 Android 192/512（安装到主屏幕，不进标签页 `<link rel="icon">`）
 
 ## 根契约
-layout.js: 根布局 + `metadata` / `viewport`（主题色 white，与 manifest 对齐）
+layout.js: 根布局 + `metadata` / `viewport`（主题色 white，与 manifest 对齐）；用 next/font/local 加载三款 web font（iA Writer 用可变字重版并预加载），字体栈只在 styles/theme.css 写
 shared-metadata.js: 站点标题、描述、OG 尺寸，被 layout 与 manifest 共用
 opengraph-image.js: 默认 OG 图；各子路由可覆盖
 page.js: 首页

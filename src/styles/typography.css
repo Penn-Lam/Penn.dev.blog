@@ -6,9 +6,13 @@
  * + font-weight in one go.
  *
  * These utilities set size, weight, line-height, and tracking, not font family.
- * The default UI inherits iA Writer Quattro S; writing content uses FZ PingXian
- * YaSong, and font-mono selects Paper Mono. Families are configured in
- * app/layout.js and globals.css.
+ * Font stacks live only in theme.css: --font-sans (iA Writer Quattro S, default
+ * UI), --font-serif (FZ PingXian YaSong, writing content) and --font-mono
+ * (Paper Mono). Font files are loaded by app/layout.js.
+ *
+ * Weights: iA Writer Quattro S is loaded as a variable font (wght 400–700) and
+ * Paper Mono as a variable font (100–800), so all four weights render for real.
+ * FZ PingXian YaSong ships only 400; bold in writing content is synthesized.
  *
  * Weight mapping (mirrors Figma variables — font/weight/*):
  *   Regular   = 400

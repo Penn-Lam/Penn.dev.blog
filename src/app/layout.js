@@ -1,6 +1,7 @@
 /**
  * [INPUT]: 依赖 @/globals.css、BoardUI 语义 token、SiteSidebar、shared-metadata、Contentful preload
  * [OUTPUT]: RootLayout, metadata, viewport; site shell, theme, and local font variables
+ *           (--font-ia-writer-quattro-s / --font-paper-mono / --font-fz-pingxian-yasong；字体栈在 styles/theme.css)
  * [POS]: App Router 根布局，所有路由的 HTML 壳
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -33,16 +34,16 @@ const paperMono = localFont({
   preload: false
 })
 
+// 全站界面字体：iA 官方可变字重版（wght 400–700；官方 TTF 只做无损 WOFF2 封装，未改字形与轴），typography 的 400/500/600/700 都是真字重。
+// 首屏必用，所以预加载并用 swap。静态 TTF 只留给 lib/fonts.js 生成 OG 图（Satori 不读 WOFF2 和可变字体）。
 const iaWriterQuattroS = localFont({
   src: [
-    { path: '../assets/fonts/iAWriterQuattroSRegular.ttf', weight: '400', style: 'normal' },
-    { path: '../assets/fonts/iAWriterQuattroSItalic.ttf', weight: '400', style: 'italic' },
-    { path: '../assets/fonts/iAWriterQuattroSBold.ttf', weight: '700', style: 'normal' },
-    { path: '../assets/fonts/iAWriterQuattroSBoldItalic.ttf', weight: '700', style: 'italic' }
+    { path: '../assets/fonts/iAWriterQuattroV.woff2', weight: '400 700', style: 'normal' },
+    { path: '../assets/fonts/iAWriterQuattroV-Italic.woff2', weight: '400 700', style: 'italic' }
   ],
   variable: '--font-ia-writer-quattro-s',
-  display: 'optional',
-  preload: false
+  display: 'swap',
+  preload: true
 })
 
 const fzPingXianYaSong = localFont({
