@@ -54,7 +54,7 @@ export default async function Journey() {
             <div className="flex flex-col items-stretch gap-12">
               {allLogbook.map((item, itemIndex) => (
                 <div key={`data_${itemIndex}`} className="flex flex-col items-baseline gap-6 md:flex-row md:gap-12">
-                  <h2>{item.year}</h2>
+                  <h2 className="font-display font-normal tracking-normal">{item.year}</h2>
                   <section>
                     {item.logs.map((log, logIndex) => (
                       <div key={`data_${itemIndex}_log_${logIndex}`} className="relative flex pb-8 last:pb-0">

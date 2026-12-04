@@ -37,7 +37,9 @@ export default async function Workspace() {
 
         <div className="content">
           <section>
-            <h2 className="text-title-2-bold text-text-primary mb-6">On the desk</h2>
+            <h2 className="text-title-2-regular font-display text-text-primary mb-6 font-normal tracking-normal">
+              On the desk
+            </h2>
             <HardwareList items={hardwareData} />
           </section>
         </div>

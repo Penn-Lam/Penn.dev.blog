@@ -66,7 +66,7 @@ export default async function Home() {
             href="/writing"
             className="text-text-primary inline-flex underline-offset-4 transition-colors hover:underline"
           >
-            <h2 className="mt-8 mb-4">Writing</h2>
+            <h2 className="font-display mt-8 mb-4 font-normal tracking-normal">Writing</h2>
           </Link>
           <Suspense fallback={<ScreenLoadingSpinner />}>
             <WritingList items={items} header="Writing" />

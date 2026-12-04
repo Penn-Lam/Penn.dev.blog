@@ -71,6 +71,11 @@
                 "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC",
                 "Source Han Serif SC", "SimSun", serif;
 
+  /* 栏目标题：Covered By Your Grace 手写体（只有 400）。只用在 Stack、Journey、Daily Drivers 这类
+   * 页面与栏目标签上，经 PageTitle 和 font-display 工具类挂上，不改全局 h1/h2。
+   * 它只有拉丁字形，中文标题落回 --font-sans。 */
+  --font-display: var(--font-covered-by-your-grace), var(--font-sans);
+
   /* 代码与等宽：Paper Mono（可变字重 100–800）。JetBrains Mono 只在访客本机装了时生效。 */
   --font-mono: var(--font-paper-mono),
                "JetBrains Mono", "SF Mono", ui-monospace, "SFMono-Regular", Menlo,

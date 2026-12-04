@@ -84,6 +84,7 @@ export default async function WritingSlug(props) {
         <div className="content-wrapper @container/writing">
           <article className="content">
             <PageTitle
+              plain
               title={title}
               subtitle={
                 <time dateTime={postDate} className="text-text-tertiary">

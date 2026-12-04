@@ -1,7 +1,8 @@
 /**
  * [INPUT]: 依赖 @/globals.css、BoardUI 语义 token、SiteSidebar、shared-metadata、Contentful preload
  * [OUTPUT]: RootLayout, metadata, viewport; site shell, theme, and local font variables
- *           (--font-ia-writer-quattro-s / --font-paper-mono / --font-fz-pingxian-yasong；字体栈在 styles/theme.css)
+ *           (--font-ia-writer-quattro-s / --font-paper-mono / --font-covered-by-your-grace / --font-fz-pingxian-yasong；
+ *           字体栈在 styles/theme.css)
  * [POS]: App Router 根布局，所有路由的 HTML 壳
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -54,6 +55,17 @@ const fzPingXianYaSong = localFont({
   preload: false
 })
 
+// 栏目标题字体：Covered By Your Grace（OFL，只有 400，只含拉丁字形；从 Google Fonts 取 latin 子集自托管）。
+// size-adjust 110%：它的字面比 iA Writer 小，放大一档后和栏目标题原字号的视觉大小对齐。
+// 和界面字体同一条性能约定用 optional；文件只有 15KB，预加载让它多半赶得上首屏。
+const coveredByYourGrace = localFont({
+  src: [{ path: '../assets/fonts/CoveredByYourGrace.woff2', weight: '400', style: 'normal' }],
+  variable: '--font-covered-by-your-grace',
+  declarations: [{ prop: 'size-adjust', value: '110%' }],
+  display: 'optional',
+  preload: true
+})
+
 export const fetchCache = 'default-cache'
 
 export default async function RootLayout({ children }) {
@@ -64,7 +76,12 @@ export default async function RootLayout({ children }) {
     <html
       lang="en"
       data-theme="light"
-      className={classix(paperMono.variable, iaWriterQuattroS.variable, fzPingXianYaSong.variable)}
+      className={classix(
+        paperMono.variable,
+        iaWriterQuattroS.variable,
+        coveredByYourGrace.variable,
+        fzPingXianYaSong.variable
+      )}
       suppressHydrationWarning
     >
       <body className="bg-background-full text-text-primary" suppressHydrationWarning>

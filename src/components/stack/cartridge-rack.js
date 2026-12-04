@@ -60,7 +60,7 @@ export function CartridgeRack({ category }) {
 
   return (
     <section id={id} className="mb-14 scroll-mt-20">
-      <h2 className="text-title-2-bold text-text-primary mb-4">{name}</h2>
+      <h2 className="text-title-2-regular font-display text-text-primary mb-4 font-normal tracking-normal">{name}</h2>
       <div className="grid gap-x-10 gap-y-2 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start">
         <ul className="order-2 flex flex-col md:order-1">
           {tools.map((tool) => (
