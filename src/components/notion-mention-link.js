@@ -11,8 +11,9 @@ import { cx } from '@/utils/cx'
 /**
  * [INPUT]: 依赖 react-aria-components 的 Link；依赖 @/components/ui/hover-card；依赖 @/components/url-favicon 的 UrlFavicon；依赖 @/lib/url 的 addDefaultProtocol、getUrlHostname、isValidWebsiteUrl；悬停预览请求 /api/notion-mention-link
  * [OUTPUT]: 对外提供 NotionMentionLink 组件
- * [POS]: components/ 的外链芯片：图标、灰色站点名、带下划线的链接文字，悬停出预览卡。Link 组件把所有外链交给它，Stack 清单直接用它。
- *        链接文字本身就是网址时（Journey 里自动识别出的裸网址），只显示一次网址，不再加站点名前缀。
+ * [POS]: components/ 的外链芯片：站点图标加带下划线的链接文字，悬停出预览卡。Link 组件把所有外链交给它，Stack 清单直接用它。
+ *        链接去哪个站点由图标表达，站点名和域名只在预览卡里出现；芯片里不写站点名，它在清单里与工具名重复，在正文里打断句子。
+ *        链接文字本身就是网址时（Journey 里自动识别出的裸网址），显示去掉协议和 www 的网址。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
@@ -98,7 +99,7 @@ function LinkPreview({ href, endpoint, children, hostname, previewHeight }) {
         ) : null}
         <span className="mt-2 flex items-center gap-2">
           {metadata?.favicon ? (
-            <img src={metadata.favicon} alt="" className="size-6 shrink-0 rounded" />
+            <img src={metadata.favicon} alt="" className="size-6 shrink-0 rounded border-0" />
           ) : (
             <UrlFavicon value={href} className="size-6" />
           )}
@@ -127,7 +128,6 @@ export function NotionMentionLink({
 }) {
   const href = addDefaultProtocol(url)
   const hostname = getUrlHostname(href)
-  const siteName = hostname?.split('.')[0]
 
   if (!hostname) return children
 
@@ -146,7 +146,6 @@ export function NotionMentionLink({
       {...props}
     >
       <UrlFavicon value={href} className="size-[22px]" />
-      {!isUrlText && <span className="text-text-secondary min-w-0 truncate">{siteName}</span>}
       <span className="text-text-primary min-w-0 truncate font-medium underline decoration-current/35 underline-offset-3">
         {isUrlText ? stripUrlDecoration(plainText) : children || hostname}
       </span>
