@@ -15,16 +15,6 @@
           "label": "/stack/labels/chatgpt.webp"
         },
         {
-          "slug": "gemini",
-          "name": "Gemini",
-          "desc": "Google's multimodal AI",
-          "url": "https://gemini.google.com",
-          "tags": ["AI"],
-          "tip": "Try image + text prompts",
-          "shell": "#3a3f8f",
-          "label": "/stack/labels/gemini.webp"
-        },
-        {
           "slug": "notion",
           "name": "Notion",
           "desc": "Structured note workspace",
@@ -71,14 +61,14 @@
           "label": "/stack/labels/amp.webp"
         },
         {
-          "slug": "zed",
-          "name": "Zed",
-          "desc": "Minimal code editor crafted for speed",
-          "url": "https://zed.dev/",
-          "tags": ["Dev", "AI IDE"],
-          "tip": "Use ACP to unify the frontend of SWE agents",
-          "shell": "#0d43c0",
-          "label": "/stack/labels/zed.webp"
+          "slug": "antigravity",
+          "name": "Antigravity",
+          "desc": "Google's agent-first development platform",
+          "url": "https://antigravity.google/",
+          "tags": ["AI", "Dev"],
+          "tip": "",
+          "shell": "#3a3f8f",
+          "label": "/stack/labels/antigravity.webp"
         }
       ]
     },
@@ -135,6 +125,16 @@
           "tip": "Drag-and-drop interactive rebase",
           "shell": "#708aa2",
           "label": "/stack/labels/fork.webp"
+        },
+        {
+          "slug": "zed",
+          "name": "Zed",
+          "desc": "Minimal code editor crafted for speed",
+          "url": "https://zed.dev/",
+          "tags": ["Dev", "AI IDE"],
+          "tip": "Use ACP to unify the frontend of SWE agents",
+          "shell": "#0d43c0",
+          "label": "/stack/labels/zed.webp"
         }
       ]
     }
