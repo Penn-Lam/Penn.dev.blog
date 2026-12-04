@@ -371,6 +371,28 @@ export const getAllLogbook = cache(async (preview = isDevelopment) => {
             date
             description {
               json
+              links {
+                entries {
+                  block {
+                    sys {
+                      id
+                    }
+                    __typename
+                    ... on Tweet {
+                      id
+                    }
+                  }
+                  inline {
+                    sys {
+                      id
+                    }
+                    __typename
+                    ... on Tweet {
+                      id
+                    }
+                  }
+                }
+              }
             }
             image {
               url(transform: {

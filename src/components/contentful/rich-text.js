@@ -25,6 +25,7 @@ import { dasherize } from '@/lib/utils'
  * [INPUT]: 依赖 @contentful/rich-text-react-renderer 的 documentToReactComponents；依赖 @/components/link 的 Link；依赖 @/lib/url 的 splitTextByUrls
  * [OUTPUT]: 对外提供 RichText 组件、autolinkDocument 纯函数
  * [POS]: components/contentful 的唯一富文本渲染器。writing、[slug] 页面与 JourneyCard 调用它。超链接节点交给 Link，外链由 Link 渲染成 NotionMentionLink。
+ *        推文条目整块嵌入和行内嵌入都渲染成 TweetCard。调用方的查询必须取回 links.entries，否则条目不渲染（Logbook 的 description 曾因此丢推文）。
  *        autoLink 默认关闭；只有 JourneyCard 打开它，把纯文本里的网址先改写成超链接节点再渲染。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -191,6 +192,9 @@ function options(links, { linkClassName } = {}) {
       },
       [BLOCKS.EMBEDDED_ENTRY]: (node) => {
         const entry = findBlockEntry(node.data.target.sys.id)
+
+        // 编辑器里把推文作为整块条目嵌入时走这里；行内嵌入走下面的 INLINES.EMBEDDED_ENTRY
+        if (entry?.__typename === 'Tweet') return <TweetCard id={entry.id} />
 
         if (entry?.__typename !== 'HtmlEmbed' || !/^\/embeds\/[a-z0-9-]+\.html$/.test(entry.htmlUrl)) return null
 
