@@ -1,8 +1,8 @@
 /**
  * [INPUT]: 无外部依赖；接收 Meting 接口返回的歌单曲目数组（每条有 title、author、url、pic）
- * [OUTPUT]: 对外提供 mapPlaylistToRecords（唱片架条目）、mapPlaylistToAudios（唱机播放器的曲目）
+ * [OUTPUT]: 对外提供 mapPlaylistToRecords（黑胶柜条目）、mapPlaylistToAudios（唱机播放器的曲目）
  * [POS]: lib/ 的网易云歌单整形，纯函数，单独成文件以便不经网络做单元测试。lib/netease.js 调用它。
- *        一首歌变成唱片架上的一张唱片。唱片记下自己在歌单里的位置（playlistIndex），拖到唱机上时唱机就跳到歌单的那一首。
+ *        一首歌变成黑胶柜上的一张唱片。唱片记下自己在歌单里的位置（playlistIndex），拖到唱机上时唱机就跳到歌单的那一首。
  *        两个函数都不删、不重排曲目：playlistIndex 是两边共用的下标，任何一边漏掉一首都会让唱片对不上歌。
  *        音频地址不用 Meting 接口给的那个：它由 Meting 的服务器在海外匿名代取，只在中国大陆有版权的歌全部 404。
  *        改成网易云的外链地址，由访客自己的浏览器去取，能不能播取决于访客所在地区。会员专享和已下架的歌两种地址都取不到。

@@ -92,7 +92,7 @@ export const BOOKMARK_SHELVES = {
   56369365: 'bookshelf' // books
 }
 
-// 网易云歌单：/bookmarks/music 的唱机播它，唱片架摆它最新加入的歌
+// 网易云歌单：/bookmarks/music 的唱机播它，黑胶柜摆它最新加入的歌
 export const NETEASE_PLAYLIST_ID = process.env.NEXT_PUBLIC_NETEASE_PLAYLIST_ID || '450272643'
 
 export const LINKS = [
@@ -157,3 +157,7 @@ export const CONTENT_TYPES = {
   POST: 'post',
   LOGBOOK: 'logbook'
 }
+
+// 服务端请求第三方图床和接口时带的浏览器标识：有的上游对没有浏览器 User-Agent 的请求返回人机验证页
+export const BROWSER_USER_AGENT =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
