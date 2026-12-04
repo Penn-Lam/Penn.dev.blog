@@ -1,3 +1,10 @@
+/**
+ * [INPUT]: 依赖 Contentful GraphQL Content API（CONTENTFUL_SPACE_ID、CONTENTFUL_ACCESS_TOKEN、CONTENTFUL_PREVIEW_ACCESS_TOKEN）；依赖 react 的 cache
+ * [OUTPUT]: 导出文章取数（getAllPosts、preloadGetAllPosts、getPost、getAllPostSlugs）、页面取数（getPage、getAllPageSlugs）、SEO 取数（getWritingSeo、getPageSeo）和 Journey 日志取数（getAllLogbook）
+ * [POS]: lib 里 Contentful 的唯一取数层。页面只调用这里的函数，不直接请求 Contentful。取数失败时返回空值，页面降级为空列表。
+ *        单次查询复杂度上限 11000：带 rich text links 的集合查询必须设 limit 或分页。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 import 'server-only'
 
 import { cache } from 'react'
@@ -43,8 +50,10 @@ const fetchGraphQL = cache(async (query, preview = isDevelopment) => {
     }
 
     return json
-  } catch {
-    throw new Error('Failed to fetch data from Contentful. Please check server logs for more details.')
+  } catch (error) {
+    throw new Error('Failed to fetch data from Contentful. Please check server logs for more details.', {
+      cause: error
+    })
   }
 })
 
@@ -361,57 +370,71 @@ export const getPage = cache(async (slug, preview = isDevelopment) => {
   }
 })
 
-export const getAllLogbook = cache(async (preview = isDevelopment) => {
-  try {
-    const entries = await fetchGraphQL(
-      `query {
-        logbookCollection(order: date_DESC, preview: ${preview}) {
-          items {
-            title
-            date
-            description {
-              json
-              links {
-                entries {
-                  block {
-                    sys {
-                      id
-                    }
-                    __typename
-                    ... on Tweet {
-                      id
-                    }
+// Contentful 单次查询复杂度上限 11000。description.links 让每条日志约计 1000，
+// 一次取默认的 100 条会超限（TOO_COMPLEX_QUERY），整页变空。按 10 条一页分页取。
+const LOGBOOK_PAGE_SIZE = 10
+
+const fetchLogbookPage = async (skip, preview) => {
+  const entries = await fetchGraphQL(
+    `query {
+      logbookCollection(order: date_DESC, preview: ${preview}, limit: ${LOGBOOK_PAGE_SIZE}, skip: ${skip}) {
+        total
+        items {
+          title
+          date
+          description {
+            json
+            links {
+              entries {
+                block {
+                  sys {
+                    id
                   }
-                  inline {
-                    sys {
-                      id
-                    }
-                    __typename
-                    ... on Tweet {
-                      id
-                    }
+                  __typename
+                  ... on Tweet {
+                    id
+                  }
+                }
+                inline {
+                  sys {
+                    id
+                  }
+                  __typename
+                  ... on Tweet {
+                    id
                   }
                 }
               }
             }
-            image {
-              url(transform: {
-                format: WEBP,
-                quality: 50
-              })
-              gifUrl: url
-              title
-              description
-              width
-              height
-            }
+          }
+          image {
+            url(transform: {
+              format: WEBP,
+              quality: 50
+            })
+            gifUrl: url
+            title
+            description
+            width
+            height
           }
         }
-      }`,
-      preview
-    )
+      }
+    }`,
+    preview
+  )
 
-    return entries?.data?.logbookCollection?.items ?? []
+  return entries?.data?.logbookCollection ?? { total: 0, items: [] }
+}
+
+export const getAllLogbook = cache(async (preview = isDevelopment) => {
+  try {
+    const first = await fetchLogbookPage(0, preview)
+    const skips = []
+    for (let skip = LOGBOOK_PAGE_SIZE; skip < first.total; skip += LOGBOOK_PAGE_SIZE) skips.push(skip)
+    const rest = await Promise.all(skips.map((skip) => fetchLogbookPage(skip, preview)))
+
+    return [first, ...rest].flatMap((page) => page.items ?? [])
   } catch (error) {
     console.info(error)
 
