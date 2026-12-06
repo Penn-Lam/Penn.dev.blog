@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useRef } from 'react'
 
 import { ButtonLink } from '@/components/base/buttons/button'
 import { ArrowLeft01Icon, RssIcon } from '@/components/icons'
@@ -22,58 +22,33 @@ const SubmitBookmarkDrawer = dynamic(
 import { MOBILE_SCROLL_THRESHOLD, SCROLL_AREA_ID } from '@/lib/constants'
 
 /**
- * [INPUT]: 依赖 @/lib/constants 的滚动阈值配置、@/components/base/buttons/button 的 ButtonLink
- * [OUTPUT]: 对外提供 FloatingHeader 组件，移动端浮动标题
- * [POS]: components/ 导航系统的一部分
+ * [INPUT]: 依赖 @/lib/constants 的 MOBILE_SCROLL_THRESHOLD、SCROLL_AREA_ID；依赖 @/components/base/buttons/button 的 ButtonLink
+ * [OUTPUT]: 对外提供 FloatingHeader 组件，移动端顶部栏
+ * [POS]: components/ 导航系统的一部分。传了 scrollTitle 时，标题随 #scroll-area 的滚动从下方滑入并渐显。
+ *        标题位置在每一帧读取当时的 scrollTop 后直接写进 DOM，不经 React 状态：
+ *        这样最后一个滚动事件一定生效，快速滑回顶部时标题不会停在半路。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-// ==========================================================================
-// 性能优化:
-// 1. 使用 requestAnimationFrame 节流滚动事件（60fps 目标）
-// 2. 简化滚动计算公式
-// 3. 使用 CSS will-change 提示 GPU 加速
-// 4. 移除不必要的 useMemo 组件封装
-// ==========================================================================
+// 标题的位移和透明度，由滚动距离算出；scrollY 小于 0 是 iOS 顶部回弹
+function titleStyleAt(scrollY) {
+  const y = Math.max(scrollY, 0)
 
-// 滚动节流辅助函数
-function throttle(callback, limit = 16) {
-  let waiting = false
-
-  return function (...args) {
-    if (!waiting) {
-      callback.apply(this, args)
-      waiting = true
-      setTimeout(() => {
-        waiting = false
-      }, limit)
-    }
+  return {
+    transform: `translateY(${Math.max(100 - y, 0)}%)`,
+    opacity: String(Math.min(y / MOBILE_SCROLL_THRESHOLD, 1))
   }
 }
 
+const HIDDEN_TITLE_STYLE = titleStyleAt(0)
+
 export const FloatingHeader = memo(({ scrollTitle, title, goBackLink, bookmarks, currentBookmark, children }) => {
-  // 使用 ref 避免不必要的重渲染
-  const transformRef = useRef({ translateY: 0, opacity: scrollTitle ? 0 : 1 })
-  const [, forceUpdate] = useState(0)
+  const titleRef = useRef(null)
   const pathname = usePathname()
   const isWritingIndexPage = pathname === '/writing'
   const isWritingPath = pathname.startsWith('/writing')
   const isBookmarksIndexPage = pathname === '/bookmarks'
   const isBookmarkPath = pathname.startsWith('/bookmarks')
-
-  // 滚动处理函数 - 使用节流
-  const handleScroll = useCallback((scrollY) => {
-    // 简化计算：translateY 随滚动递减
-    const newTranslateY = Math.max(100 - scrollY, 0)
-
-    // 简化的透明度计算：当滚动超过阈值时逐渐显示
-    const newOpacity = scrollY > MOBILE_SCROLL_THRESHOLD ? 1 : scrollY / MOBILE_SCROLL_THRESHOLD
-
-    transformRef.current = { translateY: newTranslateY, opacity: newOpacity }
-    forceUpdate((n) => n + 1)
-  }, [])
-
-  const throttledHandleScroll = useMemo(() => throttle(handleScroll, 16), [handleScroll])
 
   useEffect(() => {
     if (!scrollTitle) return
@@ -82,23 +57,29 @@ export const FloatingHeader = memo(({ scrollTitle, title, goBackLink, bookmarks,
 
     if (!scrollAreaElem) return
 
-    // 使用节流的滚动处理
-    const onScroll = (e) => throttledHandleScroll(e.target.scrollTop)
+    let frame = 0
 
+    // 每帧最多更新一次，且总是用这一帧的 scrollTop，不丢最后的位置
+    const apply = () => {
+      frame = 0
+      if (titleRef.current) Object.assign(titleRef.current.style, titleStyleAt(scrollAreaElem.scrollTop))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+
+    // 页面恢复到中途的滚动位置时，先按当前位置摆一次
+    apply()
     scrollAreaElem.addEventListener('scroll', onScroll, { passive: true })
 
-    return () => scrollAreaElem.removeEventListener('scroll', onScroll)
-  }, [scrollTitle, throttledHandleScroll])
+    return () => {
+      scrollAreaElem.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [scrollTitle])
 
-  // 标题渲染 - 使用 CSS will-change 提示 GPU
   const titleElement = scrollTitle ? (
-    <span
-      className="text-body-semibold line-clamp-2"
-      style={{
-        transform: `translateY(${transformRef.current.translateY}%)`,
-        opacity: transformRef.current.opacity
-      }}
-    >
+    <span ref={titleRef} className="text-body-semibold line-clamp-2" style={HIDDEN_TITLE_STYLE}>
       {scrollTitle}
     </span>
   ) : null
