@@ -20,6 +20,7 @@ test('falls back to the legacy sunny-mode flag only when no scene is stored', ()
 
 test('creates the flip sound once and replays it from the start', () => {
   let createCount = 0
+
   const audio = {
     currentTime: 0.9,
     volume: 1,
@@ -30,6 +31,7 @@ test('creates the flip sound once and replays it from the start', () => {
       return Promise.resolve()
     }
   }
+
   const createAudio = () => {
     createCount += 1
 

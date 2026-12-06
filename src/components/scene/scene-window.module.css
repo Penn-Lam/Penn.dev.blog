@@ -1,236 +1,314 @@
 /**
- * [INPUT]: 云海图 /assets/window-sky.jpg、/assets/window-sky-dawn.jpg
+ * [INPUT]: 无（云海图由 scene-window.js 的 SVG 引用）
  * [OUTPUT]: scene-window.js 用的全部类名
- * [POS]: 舷窗的实物材质。这里的颜色是塑料、玻璃和阴影的固有色，不随主题 token 变，所以写字面值。
+ * [POS]: 舷窗的颜色、光影和全屏暗场。形状不在这里，在 scene-window-shapes.js。
+ *        材质颜色是塑料、玻璃和阴影的固有色，不随主题 token 变，所以写字面值；浅色与 Dawn 两套调色板挂在 .window 上。
+ *        光照约定：窗玻璃是光源。外壳背光发灰，台阶受光发白；右侧一束斜光，左下角有一条斜向明暗交界线。
  *        --p 是遮光板位置（0 全开，1 全关），由 JS 逐帧写入。
- *        --d 是 Dawn 材质的开关：.light 与 .dusk 两套图层按它交叉淡入。
+ *        .dim 是挂在 body 上的全屏暗场：以舷窗为圆心的径向渐变，圆心、半径和各色标不透明度由 JS 逐帧写入。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
 .window {
   --p: 0;
-  --d: 0;
+
+  /* 调色板：外壳三档、台阶三档、遮光板三档、胶条、刻线、亮边、投影 */
+  --body-lo: #c2bbb7;
+  --body: #d4cdc8;
+  --body-hi: #e9e3de;
+  --bezel-lo: #ddd6d0;
+  --bezel: #f3eee8;
+  --lit: #fffcf7;
+  --panel-lo: #a59b90;
+  --panel: #b9afa4;
+  --panel-hi: #d0c7bc;
+  --gasket: #8a837c;
+  --line: rgb(84 72 62 / 0.52);
+  --rim: rgb(255 255 255 / 0.92);
+  --cast: rgb(84 70 58);
+  --dawn: 0;
+  --sheen: 1;
   position: relative;
   display: block;
   width: 120px;
-  height: 160px;
+  aspect-ratio: 120 / 172.61;
   padding: 0;
   border: 0;
-  border-radius: 46px / 50px;
+
+  /* 只用来给键盘焦点环一个接近外壳的形状 */
+  border-radius: 34px 34px 46px 46px / 36px 36px 40px 40px;
   background: none;
-  cursor: pointer;
+  cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dawn：同一块塑料放在拂晓的机舱里。外壳是冷调的灰紫，台阶被窗外的霞光照成暖白，和整页的蓝紫天空拉开明度 */
 .window[data-scene='dawn'] {
-  --d: 1;
+  --body-lo: #8d86ab;
+  --body: #aca5c4;
+  --body-hi: #c9c2da;
+  --bezel-lo: #c3b6cc;
+  --bezel: #ecdde3;
+  --lit: #fff1e6;
+  --panel-lo: #777098;
+  --panel: #8d85ab;
+  --panel-hi: #aea6c4;
+  --gasket: #5a5380;
+  --line: rgb(40 32 78 / 0.55);
+  --rim: rgb(255 244 236 / 0.9);
+  --cast: rgb(18 12 48);
+  --dawn: 1;
+
+  /* 深色天空上同样的反光会显得刺眼，压到四成 */
+  --sheen: 0.4;
 }
 
 .window.dragging {
   cursor: grabbing;
 }
 
-.window i {
-  position: absolute;
+.frame {
   display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.light {
-  opacity: calc(1 - var(--d));
-  transition: opacity 0.4s ease;
+/* ---- 渐变色标：颜色取调色板变量 ---- */
+.bodyLo {
+  stop-color: var(--body-lo);
 }
 
-.dusk {
-  opacity: var(--d);
-  transition: opacity 0.4s ease;
+.body {
+  stop-color: var(--body);
 }
 
-/* ---- 外框：投影、外壳、斜面、滑槽、内圈 ---- */
+.bodyHi {
+  stop-color: var(--body-hi);
+}
 
+.bezelLo {
+  stop-color: var(--bezel-lo);
+}
+
+.bezel {
+  stop-color: var(--bezel);
+}
+
+.lit {
+  stop-color: var(--lit);
+}
+
+.panelLo {
+  stop-color: var(--panel-lo);
+}
+
+.panel {
+  stop-color: var(--panel);
+}
+
+.panelHi {
+  stop-color: var(--panel-hi);
+}
+
+.cast {
+  stop-color: var(--cast);
+}
+
+/* ---- 外壳 ---- */
+
+/* 贴墙的投影：四周一圈，顶部最重，底部最轻 */
 .drop {
-  inset: 0;
-  border-radius: 46px / 50px;
+  fill: var(--body);
+  filter: drop-shadow(0 0 1.2px color-mix(in srgb, var(--cast) 45%, transparent))
+    drop-shadow(0 -1px 4px color-mix(in srgb, var(--cast) 26%, transparent))
+    drop-shadow(0 2px 10px color-mix(in srgb, var(--cast) 24%, transparent));
 }
 
-.drop.light {
-  box-shadow:
-    0 0 0 1px rgba(70, 50, 40, 0.07),
-    0 2px 4px rgba(70, 50, 40, 0.1),
-    0 20px 36px -16px rgba(70, 50, 40, 0.38);
+/* 外壳是鼓起来的：外沿一圈向墙面收暗，内侧一道柔和的高光 */
+.housingRoll {
+  fill: none;
+  stroke: var(--cast);
+  stroke-opacity: 0.34;
+  stroke-width: 7;
+  filter: blur(2px);
 }
 
-.drop.dusk {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 20px 36px -16px rgba(28, 20, 60, 0.6);
+.housingSheen {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.4;
+  stroke-width: 1.6;
+  transform: translate(0.7px, 1.1px);
+  filter: blur(0.5px);
 }
 
-.housing {
-  inset: 0;
-  border-radius: 46px / 50px;
+.outline {
+  fill: none;
+  stroke: var(--cast);
+  stroke-opacity: 0.5;
+  stroke-width: 0.6;
 }
 
-.housing.light {
-  background: linear-gradient(165deg, #f0ece8 0%, #dcd6d0 45%, #c5bdb6 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 3px rgba(70, 50, 40, 0.12);
+/* ---- 两级台阶：被窗外的光照亮，各带一条暗线 ---- */
+
+/* 第一级台阶外面一圈柔影，让它从外壳里陷进去 */
+.ridgeGlow {
+  fill: none;
+  stroke: var(--cast);
+  stroke-opacity: 0.3;
+  stroke-width: 2.4;
+  filter: blur(1px);
 }
 
-.housing.dusk {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.14));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+.ridge {
+  stroke: var(--cast);
+  stroke-opacity: 0.55;
+  stroke-width: 0.7;
 }
 
-.bevel {
-  inset: 4px;
-  border-radius: 42px / 46px;
+.step {
+  stroke: var(--line);
+  stroke-width: 0.6;
 }
 
-.bevel.light {
-  background: linear-gradient(180deg, #f8f6f4, #ddd7d1);
-  box-shadow:
-    inset 0 0 0 1px rgba(70, 50, 40, 0.14),
-    inset 0 1px 0 #fff;
+/* 每级台阶往里陷：左上内沿落一道影子，右下内沿一道亮边 */
+.innerShadow {
+  fill: none;
+  stroke: var(--cast);
+  stroke-opacity: 0.34;
+  stroke-width: 3;
+  transform: translate(0.9px, 1.3px);
+  filter: blur(0.9px);
 }
 
-.bevel.dusk {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+.innerLight {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 1.1;
+  transform: translate(-0.5px, -0.6px);
+  filter: blur(0.25px);
 }
 
-.channel {
-  inset: 9px;
-  border-radius: 37px / 41px;
+/* ---- 胶条和玻璃 ---- */
+
+/* 胶条外面压一圈亮边，是台阶和胶条的接缝 */
+.gasketRim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 7;
 }
 
-.channel.light {
-  background: linear-gradient(180deg, #8d857d 0%, #b8b0a8 20%, #d9d3cd 58%, #ebe7e3 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(70, 50, 40, 0.22),
-    inset 0 4px 7px rgba(40, 30, 25, 0.35);
-}
-
-.channel.dusk {
-  background: linear-gradient(180deg, rgba(24, 18, 56, 0.42), rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0.22));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 4px 7px rgba(24, 18, 56, 0.35);
-}
-
-.inner {
-  inset: 14px;
-  border-radius: 32px / 36px;
-}
-
-.inner.light {
-  background: linear-gradient(180deg, #e0dbd6, #f8f6f4);
-  box-shadow:
-    inset 0 0 0 1px rgba(70, 50, 40, 0.2),
-    inset 0 2px 1px rgba(255, 255, 255, 0.7);
-}
-
-.inner.dusk {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.26));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-}
-
-/* ---- 窗玻璃：白天云海与黄昏云海两张图 ---- */
-
-.pane {
-  inset: 19px;
-  overflow: hidden;
-  border-radius: 27px / 31px;
-}
-
-.sky {
-  inset: 0;
-  background: #b9d9f7 url('/assets/window-sky.jpg') center / cover no-repeat;
+/* 胶条画成玻璃轮廓的粗描边，里面一半被玻璃盖住，露出来约 3 个单位 */
+.gasket {
+  fill: var(--gasket);
+  stroke: var(--gasket);
+  stroke-width: 6;
 }
 
 .skyDawn {
-  background: #8f86b0 url('/assets/window-sky-dawn.jpg') center / cover no-repeat;
+  opacity: var(--dawn);
 }
 
-.glass {
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 28%);
-  box-shadow:
-    inset 0 0 0 1.5px rgba(50, 38, 32, 0.34),
-    inset 0 4px 8px rgba(30, 20, 15, 0.14);
-  pointer-events: none;
+/* 玻璃内沿一圈暗边 */
+.glassEdge {
+  fill: none;
+  stroke: rgb(20 26 50);
+  stroke-opacity: 0.28;
+  stroke-width: 2.2;
+  filter: blur(0.6px);
 }
 
-/* ---- 遮光板：在滑槽里走，下沿是一条弧 ---- */
-
-.track {
-  inset: 9px;
-  overflow: hidden;
-  border-radius: 37px / 41px;
-  pointer-events: none;
+/* 玻璃上的斜向反光 */
+.sheen {
+  opacity: var(--sheen);
 }
 
+/* 玻璃右下内沿一道细反光 */
+.glassGlint {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.55;
+  stroke-width: 0.9;
+  transform: translate(-0.5px, -0.6px);
+  filter: blur(0.3px);
+}
+
+/* ---- 遮光板：整块随 --p 下移，行程 124 个单位 ---- */
 .shade {
-  top: 0;
-  right: 0;
-  left: 0;
-  height: calc(17px + var(--p) * 125px);
-  border-radius: 0 0 51px 51px / 0 0 8px 8px;
-  filter: drop-shadow(0 3px 4px rgba(30, 20, 15, 0.32));
-  transition: height 0.25s ease;
+  transform: translateY(calc(var(--p) * 124px));
+  transition: transform 0.25s ease;
 }
 
-.face {
-  inset: 0;
-  border-radius: inherit;
+.shadePanel {
+  stroke: var(--cast);
+  stroke-opacity: 0.45;
+  stroke-width: 0.6;
+  filter: drop-shadow(0 1.6px 1.4px color-mix(in srgb, var(--cast) 42%, transparent));
 }
 
-.face.light {
-  background: linear-gradient(180deg, #a79e95 0%, #bdb5ac 30%, #c9c1b9 78%, #d6cfc8 100%);
-  box-shadow:
-    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -5px 6px -3px rgba(70, 50, 40, 0.25);
+/* 把手：亮棱上方一条指槽，槽内压暗，下沿一道亮边。宽度约占遮光板的四成，在页面实际大小下也看得出 */
+.shadeGrip {
+  fill: var(--cast);
+  fill-opacity: 0.34;
+  stroke: var(--cast);
+  stroke-opacity: 0.45;
+  stroke-width: 0.5;
+  filter: drop-shadow(0 0.7px 0 var(--rim));
 }
 
-.face.dusk {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.24));
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.4);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+/* 下沿上方的一道亮棱 */
+.shadeLip {
+  fill: none;
+  stroke: var(--rim);
+  stroke-linecap: round;
+  stroke-width: 0.9;
 }
 
-/* 把手：遮光板下沿上方一道刻线 */
-.shade::after {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  width: 46px;
-  height: 5px;
-  margin-left: -23px;
-  border-radius: 0 0 23px 23px / 0 0 5px 5px;
-  box-shadow:
-    inset 0 -1px 0 rgba(70, 50, 40, 0.35),
-    0 1px 0 rgba(255, 255, 255, 0.5);
-  content: '';
-}
-
-/* 悬停时遮光板下探 4px，提示它能动 */
+/* 悬停时遮光板往下探一点，提示可以拉 */
 .window:hover .shade {
-  height: calc(21px + var(--p) * 121px);
+  transform: translateY(calc(3.5px + var(--p) * 120.5px));
 }
 
 .window.dragging .shade,
 .window.moving .shade {
-  height: calc(17px + var(--p) * 125px);
+  transform: translateY(calc(var(--p) * 124px));
   transition: none;
 }
 
+/* ---- 全屏暗场：挂在 body 上。舷窗是光源，离窗越远暗得越早；关严时整屏全黑。
+        七个色标的不透明度由 JS 逐帧写入，相邻色标只差一点，所以看不出光圈的边。2000 高于站内最高层 1000 ---- */
+.dim {
+  --x: 50vw;
+  --y: 50vh;
+  --r: 100vmax;
+  --a0: 0;
+  --a1: 0;
+  --a2: 0;
+  --a3: 0;
+  --a4: 0;
+  --a5: 0;
+  --a6: 0;
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--r) at var(--x) var(--y),
+    rgb(0 0 0 / var(--a0)) 0%,
+    rgb(0 0 0 / var(--a1)) 8%,
+    rgb(0 0 0 / var(--a2)) 18%,
+    rgb(0 0 0 / var(--a3)) 32%,
+    rgb(0 0 0 / var(--a4)) 50%,
+    rgb(0 0 0 / var(--a5)) 72%,
+    rgb(0 0 0 / var(--a6)) 100%
+  );
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .light,
-  .dusk,
   .shade {
     transition: none;
   }

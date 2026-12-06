@@ -14,7 +14,7 @@ import { useScene } from './scene-store'
 export function DawnMode() {
   const { scene } = useScene()
 
-  // 用 layout effect：setScene 的 View Transition 在 flushSync 返回时就要拿到新主题
+  // 用 layout effect：场景在全屏暗场全黑的那一帧换，属性要在浏览器下一次绘制前写好
   useLayoutEffect(() => {
     const root = document.documentElement
 

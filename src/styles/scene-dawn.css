@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 覆盖 styles/theme.css 的语义 token
- * [OUTPUT]: Dawn 场景的整页样式，选择器全部挂在 html[data-scene='dawn'] 下；场景切换时的整页交叉淡入
+ * [OUTPUT]: Dawn 场景的整页样式，选择器全部挂在 html[data-scene='dawn'] 下
  * [POS]: 场景 Dawn 的主题。属性由 components/scene/dawn-mode.js 写入，全站生效。
  *        两条纵向色带各 34 个色标，取自参考画面的左右两列；数值由脚本生成，不手改单个色标。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -194,10 +194,4 @@ html[data-scene='dawn'] [data-surface='paper'] {
   --color-text-tertiary: var(--color-neutral-400);
   --color-background-secondary-default: var(--color-neutral-100);
   color: var(--color-text-primary);
-}
-
-/* 场景切换：setScene 用 View Transition 包住整页，这里只定交叉淡入的时长 */
-html.scene-switching::view-transition-old(root),
-html.scene-switching::view-transition-new(root) {
-  animation-duration: 0.5s;
 }

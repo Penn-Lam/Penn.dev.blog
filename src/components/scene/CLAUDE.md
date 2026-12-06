@@ -12,15 +12,27 @@
 
 ## 成员清单
 
-scene-store.js: 场景状态。`useSyncExternalStore` 读，`setScene` 写并广播；支持 View
-Transition 的浏览器里整页交叉淡入 0.5 秒。scene-store.test.js: 场景轮换顺序和旧键回退的测试。scene-window.js: 舷窗形状的切换按钮。点一下：遮光板关上、换到下一个场景、遮光板打开。遮光板位置逐帧写 CSS 变量，不触发 React 重渲染。scene-window.module.css: 舷窗的材质。浅色与 Dawn 各一套图层，按
-`data-scene` 交叉淡入。颜色是实物固有色，写字面值。dawn-mode.js: 无界面组件。场景是 `dawn` 时给 `<html>` 写
-`data-scene="dawn"`。样式在 `src/styles/scene-dawn.css`。
+scene-store.js: 场景状态。`useSyncExternalStore` 读，`setScene` 写并广播。只换值，不做过场。
+
+scene-store.test.js: 场景轮换顺序、旧键回退和音效播放的测试。
+
+scene-window.js: 舷窗形状的切换按钮，也是过场的唯一执行者。舷窗是一张内联 SVG。点一下：遮光板关上、换到下一个场景、遮光板打开。遮光板位置
+`p`（0 全开，1 全关）逐帧写 CSS 变量，不触发 React 重渲染。同一个 `p`
+驱动全屏暗场。暗场是以舷窗为圆心的径向渐变，七个色标平滑衰减，没有光圈的边：舷窗是光源，离窗越远暗得越早，关严时整屏全黑，场景在全黑里换。暗场用
+`createPortal` 挂到 `body`，组件卸载时一起消失。
+
+scene-window-shapes.js: 舷窗各层的轮廓（外壳、两级台阶、玻璃、遮光板），SVG 路径，坐标系宽 120、高 172.61。从一张真实舷窗照片上逐条描出来，数值由脚本生成，不手改单个坐标。被遮光板挡住的顶部是估计值。
+
+scene-window.module.css: 舷窗的颜色、光影和全屏暗场
+`.dim`。形状不在这里。光照约定：窗玻璃是光源，外壳背光发灰，台阶受光发白，右侧一束斜光，左下角一条斜向明暗交界线。浅色与 Dawn 是挂在
+`.window` 上的两套调色板变量，按 `data-scene` 切换。颜色是实物固有色，写字面值。
+
+dawn-mode.js: 无界面组件。场景是 `dawn` 时给 `<html>` 写 `data-scene="dawn"`。样式在 `src/styles/scene-dawn.css`。
 
 ## 约定
 
 场景全站生效：`SunnyOverlay` 和 `DawnMode` 挂在 `app/layout.js`。切换入口 `SceneWindow` 只在首页。切换音效
 `public/assets/shade-flip.mp3` 是一段文件：关窗声在 0 秒，开窗声在 0.6 秒，和 `scene-window.js` 的 `CLOSE_MS`、`HOLD_MS`
-对齐；改动画时长要重剪音效。当前素材是爱给网条目 window_metal_sm_5（小金属窗滑开、滑合）的高品质 MP3，由芃芃的账号下载；该条目没有写明授权协议，上线前先确认授权。
+对齐；改动画时长要重剪音效。系统设置了“减少动态效果”时，点击直接换场景：没有遮光板动画，没有暗场，也不播音效。当前素材是爱给网条目 window_metal_sm_5（小金属窗滑开、滑合）的高品质 MP3，由芃芃的账号下载；该条目没有写明授权协议，上线前先确认授权。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

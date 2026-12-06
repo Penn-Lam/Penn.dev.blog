@@ -2,30 +2,54 @@
 
 /**
  * [INPUT]: 依赖 ./scene-store 的 useScene、readScene、nextScene、SCENE_LABELS；依赖 @/utils/cx；
- *          云海图 public/assets/window-sky.jpg 与 window-sky-dawn.jpg（由样式引用）；
+ *          依赖 ./scene-window-shapes 的各层轮廓；依赖 react-dom 的 createPortal（把全屏暗场挂到 body）；
+ *          云海图 public/assets/window-sky.jpg 与 window-sky-dawn.jpg；
  *          音效 public/assets/shade-flip.mp3（关窗声在 0 秒，开窗声在 0.6 秒，和动画时间对齐）
  * [OUTPUT]: SceneWindow（舷窗形状的场景切换按钮）、playFlipSound
  * [POS]: scene/ 的唯一切换入口，放在首页自我介绍右侧。点一下：遮光板关上、场景换到下一个、遮光板打开。
  *        遮光板位置只是过场动画，不代表场景；静止时窗总是开着。
+ *        舷窗是一张内联 SVG：形状来自 scene-window-shapes.js，颜色和光影在 scene-window.module.css。
+ *        整页的明暗跟着遮光板走，舷窗是光源：板越往下页面越暗，离窗越远暗得越早，关严时全黑，场景在全黑里换。
+ *        拖动遮光板时同样生效。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 
 import { cx } from '@/utils/cx'
 
 import { nextScene, readScene, SCENE_LABELS, useScene } from './scene-store'
 import styles from './scene-window.module.css'
+import { GLASS, OUTER, RIDGE, SHADE, SHADE_LIP, STEP, WINDOW_HEIGHT } from './scene-window-shapes'
 
-// 基准尺寸 120×160，遮光板从全开到全关走 125px
-const BASE_HEIGHT = 160
+// 以下长度都在舷窗的基准坐标系里（宽 120，高 WINDOW_HEIGHT）
+// 遮光板从全开到全关的行程：关严时下沿落到第一级台阶的底边，把台阶线全部盖住
+const SHADE_TRAVEL = 124
 
-const SHADE_TRAVEL = 125
+// 遮光板全开时下沿的 y 坐标
+const SHADE_REST_BOTTOM = 33.5
+
+// 玻璃下沿的 y 坐标
+const PANE_BOTTOM = 145.6
+
+// SVG 内部引用用的 id 前缀。页面上只有一个舷窗
+const ID = 'scene-window'
 
 // 关窗 440ms + 停 160ms 后开窗。音效文件按这个时间剪好，一次播放覆盖整个过场
 const CLOSE_MS = 440
 
 const HOLD_MS = 160
+
+const OPEN_MS = 560
+
+/* 暗场是以舷窗为圆心的径向渐变，从圆心到最远处七个色标。每个色标的不透明度都是遮光板位置的幂：
+   指数越大暗得越晚。窗口处最晚（4 次方），屏幕最远处最早（1.15 次方），关严时七个色标同时到 1。
+   相邻指数只差一点，光从窗口向外平滑衰减，没有光圈的边 */
+const DIM_POWERS = [4, 3.3, 2.7, 2.2, 1.8, 1.45, 1.15]
+
+// 渐变半径从整屏对角线收到它的 65%：光随遮光板合上略微收拢
+const DIM_SHRINK = 0.35
 
 const FLIP_SOUND_SRC = '/assets/shade-flip.mp3'
 
@@ -34,29 +58,16 @@ const FLIP_SOUND_VOLUME = 0.5
 // 拖过六成松手算一次切换，没拖够弹回
 const DRAG_COMMIT = 0.6
 
-// 外框四环：[样式名, 距外沿的距离]。每环都挖出窗玻璃形状的洞，窗框半透明时不会盖住窗外
-const RINGS = [
-  ['housing', 0],
-  ['bevel', 4],
-  ['channel', 9],
-  ['inner', 14]
-]
-
-function holeMask(inset) {
-  const w = 120 - inset * 2
-  const h = BASE_HEIGHT - inset * 2
-  const o = 19 - inset
-  const d = `M0 0H${w}V${h}H0ZM${o + 27} ${o}h28a27 31 0 0 1 27 31v60a27 31 0 0 1-27 31h-28a27 31 0 0 1-27-31v-60a27 31 0 0 1 27-31Z`
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'><path fill-rule='evenodd' d='${d}'/></svg>`
-
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100% no-repeat`
-}
-
-const RING_MASKS = Object.fromEntries(RINGS.map(([name, inset]) => [name, holeMask(inset)]))
-
 const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
 const easeOut = (k) => 1 - Math.pow(1 - k, 3)
+
+// 暗场挂在 body 上，服务端渲染时没有 body
+const subscribeNever = () => () => {}
+
+const getBody = () => document.body
+
+const getNoBody = () => null
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -71,28 +82,16 @@ export function playFlipSound(audio, createAudio = () => new Audio(FLIP_SOUND_SR
 }
 
 /* ========================================================================
-   材质层 — 浅色与 Dawn 各画一套，由 CSS 按 data-scene 交叉淡入
-   ======================================================================== */
-function Layer({ name }) {
-  const mask = RING_MASKS[name]
-  const style = mask ? { WebkitMask: mask, mask } : undefined
-
-  return (
-    <>
-      <i className={cx(styles[name], styles.light)} style={style} />
-      <i className={cx(styles[name], styles.dusk)} style={style} />
-    </>
-  )
-}
-
-/* ========================================================================
-   舷窗 — 遮光板位置 p 逐帧写进 CSS 变量，不触发 React 重渲染
+   舷窗 — 遮光板位置 p 逐帧写进 CSS 变量，不触发 React 重渲染。
+   外框各层都不透明，按从外到内的顺序叠放，玻璃盖在最上面
    ======================================================================== */
 export function SceneWindow({ className }) {
   const { scene, setScene } = useScene()
   const rootRef = useRef(null)
   const motion = useRef({ p: 0, raf: 0, busy: false, startY: null, dragged: false })
   const soundRef = useRef(null)
+  const dimRef = useRef(null)
+  const body = useSyncExternalStore(subscribeNever, getBody, getNoBody)
 
   useEffect(() => {
     const state = motion.current
@@ -100,9 +99,31 @@ export function SceneWindow({ className }) {
     return () => cancelAnimationFrame(state.raf)
   }, [])
 
+  // 光源在玻璃还露着的那一段的中心：遮光板越往下，光圈中心越靠窗底
+  const paintDim = (p) => {
+    const dim = dimRef.current
+    const root = rootRef.current
+
+    if (!dim || !root) return
+
+    const box = root.getBoundingClientRect()
+    const scale = box.height / WINDOW_HEIGHT
+    const shadeBottom = SHADE_REST_BOTTOM + p * SHADE_TRAVEL
+    const reach = Math.hypot(window.innerWidth, window.innerHeight)
+
+    dim.style.setProperty('--x', `${(box.left + box.width / 2).toFixed(1)}px`)
+    dim.style.setProperty(
+      '--y',
+      `${(box.top + ((Math.min(shadeBottom, PANE_BOTTOM) + PANE_BOTTOM) / 2) * scale).toFixed(1)}px`
+    )
+    dim.style.setProperty('--r', `${(reach * (1 - DIM_SHRINK * p)).toFixed(1)}px`)
+    DIM_POWERS.forEach((power, i) => dim.style.setProperty(`--a${i}`, Math.pow(p, power).toFixed(4)))
+  }
+
   const paint = (p) => {
     motion.current.p = p
     rootRef.current?.style.setProperty('--p', p.toFixed(4))
+    paintDim(p)
   }
 
   const tween = (to, duration, ease) =>
@@ -137,7 +158,7 @@ export function SceneWindow({ className }) {
       state.raf = requestAnimationFrame(step)
     })
 
-  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, prefersReducedMotion() ? 0 : ms))
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
   // 从遮光板当前位置关到底，关严时换场景，停一拍再打开
   const flip = async () => {
@@ -145,15 +166,22 @@ export function SceneWindow({ className }) {
 
     if (state.busy) return
 
-    state.busy = true
+    // 系统要求减少动态效果时直接换场景：没有过场动画，没有暗场，也不播音效
+    if (prefersReducedMotion()) {
+      paint(0)
+      setScene(nextScene(readScene()))
 
-    // 系统要求减少动态效果时没有过场动画，也不播音效
-    if (!prefersReducedMotion()) soundRef.current = playFlipSound(soundRef.current)
+      return
+    }
+
+    state.busy = true
+    soundRef.current = playFlipSound(soundRef.current)
 
     await tween(1, CLOSE_MS * (1 - state.p), easeInOut)
     setScene(nextScene(readScene()))
     await pause(HOLD_MS)
-    await tween(0, 560, easeOut)
+    // 开窗用缓入缓出：页面从全黑慢慢亮起来，不在第一帧就跳亮
+    await tween(0, OPEN_MS, easeInOut)
     state.busy = false
   }
 
@@ -172,7 +200,7 @@ export function SceneWindow({ className }) {
 
     if (state.startY == null) return
 
-    const scale = event.currentTarget.getBoundingClientRect().height / BASE_HEIGHT
+    const scale = event.currentTarget.getBoundingClientRect().height / WINDOW_HEIGHT
     const dy = (event.clientY - state.startY) / scale
 
     if (!state.dragged && Math.abs(dy) > 3) {
@@ -212,37 +240,148 @@ export function SceneWindow({ className }) {
   }
 
   return (
-    <button
-      ref={rootRef}
-      type="button"
-      data-scene={scene}
-      aria-label={`切换首页场景，当前是${SCENE_LABELS[scene]}`}
-      className={cx(
-        styles.window,
-        'focus-visible:ring-border-focus-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-4',
-        className
-      )}
-      onClick={onClick}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
-    >
-      <Layer name="drop" />
-      <Layer name="housing" />
-      <Layer name="bevel" />
-      <Layer name="channel" />
-      <Layer name="inner" />
-      <i className={styles.pane}>
-        <i className={cx(styles.sky, styles.light)} />
-        <i className={cx(styles.sky, styles.skyDawn, styles.dusk)} />
-        <i className={styles.glass} />
-      </i>
-      <i className={styles.track}>
-        <i className={styles.shade}>
-          <Layer name="face" />
-        </i>
-      </i>
-    </button>
+    <>
+      <button
+        ref={rootRef}
+        type="button"
+        data-scene={scene}
+        aria-label={`切换首页场景，当前是${SCENE_LABELS[scene]}`}
+        className={cx(
+          styles.window,
+          'focus-visible:ring-border-focus-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-4',
+          className
+        )}
+        onClick={onClick}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+      >
+        <svg className={styles.frame} viewBox={`0 0 120 ${WINDOW_HEIGHT}`} aria-hidden="true">
+          <defs>
+            <clipPath id={`${ID}-ridge`}>
+              <path d={RIDGE} />
+            </clipPath>
+            <clipPath id={`${ID}-outer`}>
+              <path d={OUTER} />
+            </clipPath>
+            <clipPath id={`${ID}-step`}>
+              <path d={STEP} />
+            </clipPath>
+            <clipPath id={`${ID}-glass`}>
+              <path d={GLASS} />
+            </clipPath>
+            <linearGradient id={`${ID}-housing`} gradientUnits="userSpaceOnUse" x1="0" x2="120">
+              <stop offset="0" className={styles.bodyLo} />
+              <stop offset="0.08" className={styles.body} />
+              <stop offset="0.56" className={styles.body} />
+              <stop offset="0.8" className={styles.lit} />
+              <stop offset="0.92" className={styles.lit} />
+              <stop offset="1" className={styles.bodyHi} />
+            </linearGradient>
+            <linearGradient id={`${ID}-top`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="46">
+              <stop offset="0" className={styles.cast} stopOpacity="0.2" />
+              <stop offset="1" className={styles.cast} stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id={`${ID}-bezel`} gradientUnits="userSpaceOnUse" x1="10" x2="108">
+              <stop offset="0" className={styles.bezelLo} />
+              <stop offset="0.16" className={styles.bezel} />
+              <stop offset="0.62" className={styles.lit} />
+            </linearGradient>
+            <linearGradient id={`${ID}-slant`} gradientUnits="userSpaceOnUse" x1="32.6" y1="181.9" x2="87.4" y2="-9.3">
+              <stop offset="0" className={styles.cast} stopOpacity="0.2" />
+              <stop offset="0.165" className={styles.cast} stopOpacity="0.15" />
+              <stop offset="0.19" className={styles.cast} stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id={`${ID}-shade`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="34" y2="-90">
+              <stop offset="0" className={styles.bodyHi} />
+              <stop offset="0.04" className={styles.panelHi} />
+              <stop offset="0.1" className={styles.panel} />
+              <stop offset="1" className={styles.panelLo} />
+            </linearGradient>
+            <linearGradient id={`${ID}-pocket`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="16" y2="40">
+              <stop offset="0" className={styles.cast} stopOpacity="0.62" />
+              <stop offset="0.4" className={styles.cast} stopOpacity="0.3" />
+              <stop offset="1" className={styles.cast} stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id={`${ID}-sheen`} gradientUnits="userSpaceOnUse" x1="28" y1="50" x2="96" y2="78">
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.56" stopColor="#fff" stopOpacity="0.13" />
+              <stop offset="0.7" stopColor="#fff" stopOpacity="0.13" />
+              <stop offset="0.76" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id={`${ID}-shade-side`} gradientUnits="userSpaceOnUse" x1="10" x2="108">
+              <stop offset="0" className={styles.cast} stopOpacity="0.24" />
+              <stop offset="0.24" className={styles.cast} stopOpacity="0" />
+              <stop offset="0.68" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0.2" />
+            </linearGradient>
+            <filter id={`${ID}-grain`} x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" />
+              <feColorMatrix values="0 0 0 0 0.3 0 0 0 0 0.26 0 0 0 0 0.22 0 0 0 0.4 -0.14" />
+            </filter>
+          </defs>
+
+          {/* 外壳 */}
+          <path d={OUTER} className={styles.drop} />
+          <path d={OUTER} fill={`url(#${ID}-housing)`} />
+          <path d={OUTER} fill={`url(#${ID}-top)`} />
+          <g clipPath={`url(#${ID}-outer)`}>
+            <path d={OUTER} className={styles.housingRoll} />
+            <path d={OUTER} className={styles.housingSheen} />
+          </g>
+          <path d={OUTER} className={styles.outline} />
+
+          {/* 两级台阶 */}
+          <path d={RIDGE} className={styles.ridgeGlow} />
+          <path d={RIDGE} fill={`url(#${ID}-bezel)`} className={styles.ridge} />
+          <g clipPath={`url(#${ID}-ridge)`}>
+            <path d={RIDGE} className={styles.innerShadow} />
+            <path d={RIDGE} className={styles.innerLight} />
+          </g>
+          <path d={STEP} fill={`url(#${ID}-bezel)`} className={styles.step} />
+          <g clipPath={`url(#${ID}-step)`}>
+            <path d={STEP} className={styles.innerShadow} />
+            <path d={STEP} className={styles.innerLight} />
+          </g>
+          <path d={OUTER} fill={`url(#${ID}-slant)`} />
+          <rect width="120" height={WINDOW_HEIGHT} filter={`url(#${ID}-grain)`} clipPath={`url(#${ID}-outer)`} />
+
+          {/* 胶条和玻璃 */}
+          <path d={GLASS} className={styles.gasketRim} />
+          <path d={GLASS} className={styles.gasket} />
+          <g clipPath={`url(#${ID}-glass)`}>
+            <image
+              href="/assets/window-sky.jpg"
+              width="120"
+              height={WINDOW_HEIGHT}
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <image
+              href="/assets/window-sky-dawn.jpg"
+              width="120"
+              height={WINDOW_HEIGHT}
+              preserveAspectRatio="xMidYMid slice"
+              className={styles.skyDawn}
+            />
+            <rect width="120" height={WINDOW_HEIGHT} fill={`url(#${ID}-sheen)`} className={styles.sheen} />
+            <path d={GLASS} className={styles.glassEdge} />
+            <path d={GLASS} className={styles.glassGlint} />
+          </g>
+
+          {/* 遮光板：被第一级台阶的形状裁切 */}
+          <g clipPath={`url(#${ID}-ridge)`}>
+            <g className={styles.shade}>
+              <path d={SHADE} fill={`url(#${ID}-shade)`} className={styles.shadePanel} />
+              <path d={SHADE} fill={`url(#${ID}-shade-side)`} />
+              <path d="M41 22.4h38a19 3.8 0 0 1-38 0Z" className={styles.shadeGrip} />
+              <path d={SHADE_LIP} className={styles.shadeLip} />
+            </g>
+            <rect x="0" y="14" width="120" height="28" fill={`url(#${ID}-pocket)`} />
+          </g>
+        </svg>
+      </button>
+      {body && createPortal(<div ref={dimRef} className={styles.dim} aria-hidden="true" />, body)}
+    </>
   )
 }
