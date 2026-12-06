@@ -768,6 +768,19 @@
   transition: transform 0.8s var(--ease-spring);
 }
 
+/* 黑胶的指针规则。
+   1. .discSlot 是正方形，四个角落在圆盘之外：容器自己不接收指针，只有里面的圆盘接收。
+   2. 在转盘上的那张（data-on-platter）整张不接收：封套里这张是透明的（转盘上显示的是唱机自己画的那张），
+      但它还占着位置、层级还最高。歌单自己切歌时它没飞走，就停在封套上，会挡住右边十几条侧脊的悬停和点击；
+      飞到转盘上的那张则会挡住转盘上的播放键 */
+.discSlot {
+  pointer-events: none;
+}
+
+.discSlot:not([data-on-platter]) > * {
+  pointer-events: auto;
+}
+
 .discHandle {
   display: block;
   padding: 0;

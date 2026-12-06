@@ -14,6 +14,7 @@ import styles from './shelves.module.css'
  * [POS]: components/shelves 里封套中的那张黑胶。有音源的唱片可以拿起来：拖到页面顶部的转盘上松手，或者直接点一下，它会飞到转盘上并开始播放。
  *        松手时没对准转盘，就弹回封套。唱片在转盘上期间，封套里是空的；被换下或退出后，它从转盘飞回封套。
  *        没有音源的唱片只是摆着，不能拿起。
+ *        在转盘上的那张（data-on-platter）是透明的，但元素还在：它不接收指针，否则这张看不见的黑胶会盖住右边的侧脊和转盘上的按钮。
  *        播过一次、发现这位访客取不到音频的唱片会变灰，不能再拿起；封套上的外链照常可点，可以去网易云听。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -111,6 +112,7 @@ export function RecordDisc({ record }) {
     <div
       className={styles.discSlot}
       data-lifted={isLifted || isOnPlatter || undefined}
+      data-on-platter={isOnPlatter || undefined}
       data-unplayable={isUnplayable || undefined}
     >
       <motion.button
