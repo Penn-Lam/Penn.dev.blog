@@ -2,10 +2,12 @@
 
 /**
  * [INPUT]: 依赖 react 的 useSyncExternalStore；依赖 ./scene-boot 的 STORAGE_KEY；读写 localStorage
- * [OUTPUT]: SCENES、SCENE_LABELS、parseScene、nextScene、readScene、setScene、onSceneSwitch、useScene
+ * [OUTPUT]: SCENES、SCENE_LABELS、parseScene、nextScene、readScene、setScene、onSceneSwitch、announceUpcomingScene、onUpcomingScene、useScene
  * [POS]: scene/ 的唯一状态源。全站场景三选一（default / sunny / dusk）。SceneWindow 写它，SunnyOverlay 和 DuskMode 读它。
  *        这里只换值，不做过场。过场（遮光板与全屏暗场）归 SceneWindow。
  *        SCENE_LABELS 是给访客看的名字：一天里的三个时段，Morning、Afternoon、Dusk。
+ *        announceUpcomingScene / onUpcomingScene 是预热通道：舷窗在空闲时预告“再点一下会到哪个场景”，
+ *        那个场景的声音（sunny 的环境音、dusk 的歌单）趁这段时间先加载，切过去时不用等。预告不改场景。
  *        onSceneSwitch 只报访客在本页亲手切的那一次，不报进页面时读到的旧值，也不报别的标签页的改动。场景彩蛋用它。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -69,6 +71,23 @@ export function onSceneSwitch(onSwitch) {
   window.addEventListener(EVENT_NAME, handle)
 
   return () => window.removeEventListener(EVENT_NAME, handle)
+}
+
+/* ========================================================================
+   预热 — 预告下一个场景，让它的声音提前加载。只是通知，不改状态
+   ======================================================================== */
+const UPCOMING_EVENT_NAME = 'home-scene-upcoming'
+
+export function announceUpcomingScene(scene) {
+  window.dispatchEvent(new CustomEvent(UPCOMING_EVENT_NAME, { detail: scene }))
+}
+
+export function onUpcomingScene(onUpcoming) {
+  const handle = (event) => onUpcoming(event.detail)
+
+  window.addEventListener(UPCOMING_EVENT_NAME, handle)
+
+  return () => window.removeEventListener(UPCOMING_EVENT_NAME, handle)
 }
 
 export function useScene() {

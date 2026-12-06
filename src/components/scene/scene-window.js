@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * [INPUT]: 依赖 ./scene-store 的 useScene、readScene、nextScene、SCENE_LABELS；依赖 @/utils/cx；
+ * [INPUT]: 依赖 ./scene-store 的 useScene、readScene、nextScene、SCENE_LABELS、announceUpcomingScene；依赖 @/utils/cx；
  *          依赖 ./scene-window-shapes 的各层轮廓；依赖 react-dom 的 createPortal（把全屏暗场挂到 body）；
  *          云海图 public/assets/window-sky.webp 与 window-sky-dusk.webp；
  *          音效 public/assets/shade-flip.mp3（关窗声在 0 秒，开窗声在 0.6 秒，和动画时间对齐）
@@ -13,6 +13,8 @@
  *        拖动遮光板时同样生效。
  *        触屏：轻点整扇窗切换；拉板只从上半截的把手区（.grip）起手，窗身其余位置不拦页面滚动。
  *        手指拉过四成或往下一甩就算关窗，换场景那一下手机轻震（浏览器支持时）。
+ *        预热：舷窗挂上后在浏览器空闲时先把翻板音效加载好，并预告下一个场景，让那个场景的声音提前加载；
+ *        每切一次再预告一次。访客开了省流量模式时只预热翻板音效（23KB），不预告。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
@@ -21,7 +23,7 @@ import { createPortal } from 'react-dom'
 
 import { cx } from '@/utils/cx'
 
-import { nextScene, readScene, SCENE_LABELS, useScene } from './scene-store'
+import { announceUpcomingScene, nextScene, readScene, SCENE_LABELS, useScene } from './scene-store'
 import styles from './scene-window.module.css'
 import { GLASS, OUTER, RIDGE, SHADE, SHADE_LIP, STEP, WINDOW_HEIGHT } from './scene-window-shapes'
 
@@ -83,7 +85,32 @@ const getNoBody = () => null
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// 音效在第一次切换时才创建。必须在点击的调用栈里 play()，浏览器才放行
+// 提前把音效下载好：第一次切换时点下去就有声，不用等网络
+export function warmFlipSound(createAudio = () => new Audio(FLIP_SOUND_SRC)) {
+  const sound = createAudio()
+
+  sound.preload = 'auto'
+  sound.load()
+
+  return sound
+}
+
+// 浏览器空闲时再做，不和首屏抢资源；不支持 requestIdleCallback 的浏览器（Safari）退回到延时
+const whenIdle = (work) => {
+  if (window.requestIdleCallback) {
+    const id = window.requestIdleCallback(work, { timeout: 2000 })
+
+    return () => window.cancelIdleCallback(id)
+  }
+
+  const id = setTimeout(work, 600)
+
+  return () => clearTimeout(id)
+}
+
+const wantsLessData = () => navigator.connection?.saveData === true
+
+// 没预热过时在这里创建。必须在点击的调用栈里 play()，浏览器才放行
 export function playFlipSound(audio, createAudio = () => new Audio(FLIP_SOUND_SRC)) {
   const sound = audio ?? createAudio()
   sound.volume = FLIP_SOUND_VOLUME
@@ -122,6 +149,16 @@ export function SceneWindow({ className }) {
 
     return () => cancelAnimationFrame(state.raf)
   }, [])
+
+  // 预热翻板音效：只做一次
+  useEffect(() => whenIdle(() => (soundRef.current ??= warmFlipSound())), [])
+
+  // 预告下一个场景：进页面时一次，之后每切一次再来一次。下一个场景的声音趁访客还没点先加载
+  useEffect(() => {
+    if (wantsLessData()) return
+
+    return whenIdle(() => announceUpcomingScene(nextScene(readScene())))
+  }, [scene])
 
   // 光源在玻璃还露着的那一段的中心：遮光板越往下，光圈中心越靠窗底
   const paintDim = (p) => {

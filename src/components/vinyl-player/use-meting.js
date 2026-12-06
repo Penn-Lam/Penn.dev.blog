@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖调用方按需加载的全局 APlayer + MetingJS 脚本；接收 enabled（脚本就绪且需要出声）、sourceKey（当前音源的标识）、shouldAutoplay、startIndex（接管时先跳到歌单的第几首，可为 null）、onTrackError（某一首取不到音频时调用，参数是它在歌单里的位置）
+ * [INPUT]: 依赖调用方按需加载的全局 APlayer + MetingJS 脚本；接收 enabled（脚本就绪且要有播放实例：要出声，或在预热）、sourceKey（当前音源的标识）、shouldAutoplay（接管实例的那一刻读最新值：预热期间访客按了播放，接管后就直接播）、startIndex（接管时先跳到歌单的第几首，可为 null）、onTrackError（某一首取不到音频时调用，参数是它在歌单里的位置）
  * [OUTPUT]: 对外提供 useMeting hook：播放控制、当前曲目及其在歌单里的位置 currentIndex、switchTo（跳到歌单的第几首并播放）、isSkipping（当前这首取不到音频，正等着跳下一首）
  * [POS]: vinyl-player 的音频数据层，桥接 MetingJS Web Component 与 React 状态。
  *        调用方换音源时用 sourceKey 重建 <meting-js>，本 hook 随之重新接管新的 APlayer 实例。
@@ -28,12 +28,14 @@ export function useMeting(enabled, sourceKey, shouldAutoplay, startIndex, onTrac
   const [isSkipping, setIsSkipping] = useState(false)
   const startIndexRef = useRef(startIndex)
   const onTrackErrorRef = useRef(onTrackError)
+  const shouldAutoplayRef = useRef(shouldAutoplay)
 
   // 接管新实例的那一刻要读到最新的起始位置；这个 effect 排在接管之前，先执行
   useEffect(() => {
     startIndexRef.current = startIndex
     onTrackErrorRef.current = onTrackError
-  }, [startIndex, onTrackError])
+    shouldAutoplayRef.current = shouldAutoplay
+  }, [startIndex, onTrackError, shouldAutoplay])
 
   useEffect(() => {
     // 换音源或停用时，旧实例的状态全部作废
@@ -109,15 +111,13 @@ export function useMeting(enabled, sourceKey, shouldAutoplay, startIndex, onTrac
       setIsReady(true)
 
       // 浏览器拒绝自动播放时 APlayer 自己会回到暂停状态，用户再点一次播放即可
-      if (shouldAutoplay) ap.play()
+      if (shouldAutoplayRef.current) ap.play()
     }, 300)
 
     return () => {
       isDisposed = true
       clearInterval(poll)
     }
-    // shouldAutoplay 只在接管新实例的那一刻读取，它变化时不需要重建
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, sourceKey])
 
   const toggle = useCallback(() => aplayerRef.current?.toggle(), [])

@@ -101,9 +101,9 @@ export function Turntable() {
       null
 
     if (playing?.id !== record?.id) placeRecord(playing)
-    // 只跟随曲目位置和音源的变化
+    // 跟随曲目位置和音源的变化；isArmed 也算：预热好的播放器在访客按下播放的那一刻才算“在放”，那时要把唱片摆上
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, source])
+  }, [currentIndex, source, isArmed])
 
   const handleEject = () => {
     stop()

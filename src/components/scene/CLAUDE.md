@@ -47,4 +47,6 @@ dusk-mode.js: 无界面组件。场景是 `dusk` 时给 `<html>` 写 `data-scene
 
 云海图是 480×720 的 WebP，用 `slimdeer` 压缩（每张约 2KB）。换图时先出 PNG 再 `slimdeer <图>.png --format webp`；slimdeer 0.3.1 不认 ffmpeg 写出的 JPEG（文件头没有 JFIF 段），所以不要拿 JPEG 直接喂。
 
+预热约定：为了第一次切换不卡，声音提前加载。舷窗挂上后在浏览器空闲时加载翻板音效，并经 `scene-store.js` 的 `announceUpcomingScene` 预告下一个场景；`components/sunny-mode.js`（环境音 770KB）和 `vinyl-player/music-player.js`（播放器与第一首歌）经 `onUpcomingScene` 各自预热。预告只在有舷窗的页面发出，所以其他页面不会白下载。访客开省流量模式时不预告。
+
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

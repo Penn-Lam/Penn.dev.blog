@@ -1,15 +1,16 @@
 'use client'
 
 /**
- * [INPUT]: 依赖 scene/scene-store 的 useScene；使用 public/assets/leaves.png 素材和 public/assets/summer-garden-ambience.mp3 BGM
- * [OUTPUT]: 对外提供 SunnyOverlay（光影覆盖层）和 syncSunnyAudio
+ * [INPUT]: 依赖 scene/scene-store 的 useScene、onUpcomingScene；使用 public/assets/leaves.png 素材和 public/assets/summer-garden-ambience.mp3 BGM
+ * [OUTPUT]: 对外提供 SunnyOverlay（光影覆盖层）、syncSunnyAudio、warmSunnyAudio
  * [POS]: 场景 sunny（界面上叫 Afternoon，午后树荫）的光影层，挂在 app/layout.js，全站生效。它只读场景，切换入口是 scene/scene-window.js。
+ *        环境音有 770KB。舷窗预告下一个场景是 sunny 时（onUpcomingScene）先把它下载好，切过去那一刻直接响。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
 import { useEffect, useRef } from 'react'
 
-import { useScene } from '@/components/scene/scene-store'
+import { onUpcomingScene, useScene } from '@/components/scene/scene-store'
 
 const SHUTTER_COUNT = 23
 
@@ -35,6 +36,18 @@ export function syncSunnyAudio(active, audio, createAudio = () => new Audio(BGM_
   return nextAudio
 }
 
+// 只创建并开始下载，不播放。播放仍由 syncSunnyAudio 在场景切到 sunny 时发起
+export function warmSunnyAudio(audio, createAudio = () => new Audio(BGM_SRC)) {
+  if (audio) return audio
+
+  const warmed = createAudio()
+
+  warmed.preload = 'auto'
+  warmed.load()
+
+  return warmed
+}
+
 export function SunnyOverlay() {
   const { scene } = useScene()
   const active = scene === 'sunny'
@@ -43,6 +56,14 @@ export function SunnyOverlay() {
   useEffect(() => {
     audioRef.current = syncSunnyAudio(active, audioRef.current)
   }, [active])
+
+  useEffect(
+    () =>
+      onUpcomingScene((upcoming) => {
+        if (upcoming === 'sunny') audioRef.current = warmSunnyAudio(audioRef.current)
+      }),
+    []
+  )
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40" aria-hidden="true">
