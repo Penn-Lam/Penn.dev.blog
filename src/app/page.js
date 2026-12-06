@@ -32,9 +32,9 @@ export default async function Home() {
     alternateName: '林芃芃',
     url: SITE_URL,
     image: `${SITE_URL}/assets/me.avif`,
-    jobTitle: 'AI Agent Developer and Technical Founder',
+    jobTitle: 'Product, Design & Growth Engineer',
     description:
-      'Shenzhen-based AI agent developer and technical founder working on agent memory infrastructure and AI-first products.',
+      'Beijing-based builder focused on product, design, and growth engineering, crafting interesting software for humans.',
     sameAs: PROFILE_URLS
   }
 
@@ -44,18 +44,20 @@ export default async function Home() {
       <div className="content-wrapper">
         <div className="content">
           <PageTitle title={HOME_CONTENT.title} className="sr-only" />
-          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-8">
-            <p aria-hidden="true" className="min-w-0 flex-1">
-              Hi, I'm Penn Lam（林芃芃） 👋
-              <br />
-              AI Agent Developer, Technical Founder, and Popping Dancer 🤠
-              <br />
-              Exploring the possibilities of AIGC.
-              <br />
-              Born in China, CS undergraduate, Metaverse track, now hacking AI in Shenzhen.
-              <br />
-              Bridging GenAI × personal computing — let's connect and shape the future together.
-            </p>
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between md:gap-8">
+            <div aria-hidden="true" className="flex max-w-[46ch] min-w-0 flex-1 flex-col gap-3">
+              <p className="text-text-primary mb-0 leading-[1.7] font-medium text-balance">
+                Hi, I’m Penn Lam (林芃芃).
+              </p>
+              <p className="text-text-secondary mb-0 leading-[1.75] text-pretty">
+                Living in Beijing, spending my days on product, design, and growth engineering. Good coffee and popping
+                keep the rhythm.
+              </p>
+              <p className="text-text-secondary mb-0 leading-[1.75] text-pretty">
+                I want to build interesting things for humans. Software with warmth, quiet craft, and a little light
+                left on inside.
+              </p>
+            </div>
             <SceneWindow className="shrink-0 self-center md:self-auto" />
           </div>
           <div className="sr-only">

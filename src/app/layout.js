@@ -155,7 +155,7 @@ export const metadata = {
   creator: sharedMetadata.name,
   publisher: sharedMetadata.name,
   category: 'technology',
-  keywords: ['Penn Lam', '林芃芃', 'AI agent developer', 'technical founder', 'pennlam.com'],
+  keywords: ['Penn Lam', '林芃芃', 'product', 'design', 'growth engineering', 'pennlam.com'],
   openGraph: {
     title: {
       default: sharedMetadata.title,

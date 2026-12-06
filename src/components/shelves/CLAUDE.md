@@ -20,7 +20,7 @@ book-pose.js: 书和唱片共用的姿态规则，纯函数。三组尺寸常量
 wood-grain.js: 书架层板和黑胶柜木板的木纹。自己写的 WebGL 着色器渲染一张透明底纹理，再按层高用 2D 画布拼成平铺图；思路参考 kynd 的 Wood（The Book of Shaders），代码是重写的。由 bookshelf-rows.js 按需加载。
 spine-texture.js: 书脊和唱片侧脊的纸张质感，两组参数：`book` 装帧纸（竖向颗粒和纤维）、`sleeve` 封套卡纸（光滑，带横向折痕和压皱）。用 Paper Shaders 的 Paper Texture 滤镜渲染两张纸纹，截成图片后销毁画布；只开一个 WebGL 画布，因为书有一百多本。由 bookshelf-rows.js 按需加载。
 book-pose.test.js: 姿态规则的测试：打开的书按封面宽占位、同层的书不重叠、一层多出的宽度不超过预留的空位。
-record-shelf.js: 黑胶柜。上方是 `vinyl-player/turntable.js` 的唱机；柜子有顶板、侧板、隔板和腿。唱片和书同一种摆法：薄侧脊朝外。进页面时不打开任何一张；点侧脊后那张封套正面朝外并露出一截黑胶，每层最多一张。
+record-shelf.js: 黑胶柜。上方是 `vinyl-player/turntable.js` 的唱机；柜子有顶板、侧板、隔板和腿。唱片和书同一种摆法：薄侧脊朝外。进页面时每层默认展开最后一张（`opensOnLoad="last"`）；点侧脊后那张封套正面朝外并露出一截黑胶，每层最多一张。柜子下方放音乐短笺和唱机原稿的 CC BY 4.0 署名。
 record-disc.js: 客户端组件，封套里的黑胶，只有正面朝外的那张露出来。有音源的可以拖到唱机上或点一下飞过去；用 framer-motion 做拖拽和弹簧。
 shelf-link.js: 外壳，有链接是 `a`，没有链接是 `span`；标题只进 aria-label 和悬停提示。
 shelf-image.js: 客户端组件。封面加载失败时依次换备用地址、换无图样式。

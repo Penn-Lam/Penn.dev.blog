@@ -9,13 +9,13 @@ import styles from './shelves.module.css'
  * [INPUT]: 依赖 react 的 useRef、useLayoutEffect、useEffect；依赖 ./book-pose 的 BOOK、bookLean、targetTilt、rowPoses、easeInOutCubic；
  *          按需加载 ./spine-texture 的 createSpineTextures（书脊纸纹，写成 --spine-paper、--spine-grain 两个 CSS 变量）；
  *          按需加载 ./wood-grain 的 createWoodGrain、composeWoodTile（木板的木纹，写成 --wood-planks、--wood-rows、--wood-grain 三个 CSS 变量）；
- *          接收 books（每本书的 id 和书脊宽，顺序与子节点一致）、shape（book-pose.js 的 BOOK 或 RECORD，默认 BOOK）、compactShape（窄屏用的尺寸，带 below 分界，可不传）、texture（spine-texture.js 的纸张种类，默认 book）、grain（木纹铺在哪：plank 只铺层板，row 铺满一整层，默认 plank）、opensOnLoad（进页面时每层是否先打开一本，默认 true）、className（ul 的类名，默认书架）；子节点是渲染好的 li
+ *          接收 books（每本书的 id 和书脊宽，顺序与子节点一致）、shape（book-pose.js 的 BOOK 或 RECORD，默认 BOOK）、compactShape（窄屏用的尺寸，带 below 分界，可不传）、texture（spine-texture.js 的纸张种类，默认 book）、grain（木纹铺在哪：plank 只铺层板，row 铺满一整层，默认 plank）、opensOnLoad（进页面时每层默认打开哪本：true 随机一本，'last' 每层最后一本，false 全部合上，默认 true）、className（ul 的类名，默认书架）；子节点是渲染好的 li
  * [OUTPUT]: 对外提供 BookshelfRows 组件
  * [POS]: components/shelves 书架的 ul 外壳，书架唯一的交互层。黑胶柜（record-shelf.js）也用它：传 RECORD 尺寸和自己的类名，唱片就按书的方式侧脊朝外排。
  *       子节点的结构由 bookshelf.js 在服务端渲染，这里只改它们的 transform 和几个属性，不触发 React 重渲染。
  *        传了 compactShape 时，ul 内宽小于它的 below 就换用它：改写 ul 上的三个尺寸变量并加 data-compact，样式表靠这个属性换黑胶的滑出距离。
  *        层：ul 按书脊宽折行，哪些书在同一层由浏览器决定。这里按占位的纵向位置把书分层，宽度变化时重新分。
- *        每层最多一本打开（封面朝外）。opensOnLoad 为 false 时（黑胶柜）进页面全部侧脊朝外，点了才打开；否则每层先打开一本。初始打开哪本是随机的，每次进页面都不同；随机只发生在浏览器里，不影响服务端渲染出的结构。
+ *        每层最多一本打开（封面朝外）。opensOnLoad 为 false 时进页面全部侧脊朝外，为 'last' 时（黑胶柜）每层默认打开最后一张，为 true 时（书架）每层随机打开一本。初始打开只发生在浏览器里，不影响服务端渲染出的结构。
  *        点另一本的书脊，那一层换成它；别的层不动。
  *        换书时全层一起动 650 毫秒；动到一半再点，从当前帧接着走，不从头重来。
  *        键盘：整个书架只有一个书脊在 Tab 顺序里，左右方向键、Home、End 换书并立刻到位；打开的书的封面链接也在 Tab 顺序里。
@@ -286,7 +286,14 @@ function createShelfController(shelf, books, baseShape, compactShape, opensOnLoa
     animationFrame = requestAnimationFrame(tick)
   }
 
-  // 宽度变了，书会换层。每层保留原来打开的那本（它还在这一层时）；否则在这一层里随机挑一本，opensOnLoad 为 false 时不挑
+  // 宽度变了，书会换层。每层保留原来打开的那本（它还在这一层时）；否则按 opensOnLoad 挑默认打开的那本
+  const defaultOpenInRow = (row) => {
+    if (!opensOnLoad) return null
+    if (opensOnLoad === 'last') return row[row.length - 1]
+
+    return row[Math.floor(Math.random() * row.length)]
+  }
+
   const layout = (mode) => {
     // 先定尺寸再量层：尺寸变了，每层放得下的数量也跟着变
     const nextShape = compactShape && shelf.clientWidth < compactShape.below ? compactShape : baseShape
@@ -308,10 +315,7 @@ function createShelfController(shelf, books, baseShape, compactShape, opensOnLoa
     rows = nextRows
     rowOfBook = []
     rows.forEach((row, rowIndex) => row.forEach((index) => (rowOfBook[index] = rowIndex)))
-    openOfRow = rows.map(
-      (row) =>
-        row.find((index) => wasOpen.has(index)) ?? (opensOnLoad ? row[Math.floor(Math.random() * row.length)] : null)
-    )
+    openOfRow = rows.map((row) => row.find((index) => wasOpen.has(index)) ?? defaultOpenInRow(row))
     syncAttributes()
     settle(mode)
   }

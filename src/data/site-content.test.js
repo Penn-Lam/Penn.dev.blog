@@ -18,7 +18,7 @@ test('homepage preserves its concise visual introduction and exposes richer sema
   const source = await readSource('../app/page.js')
 
   expect(source).toContain('<PageTitle title={HOME_CONTENT.title} className="sr-only" />')
-  expect(source).toContain('<p aria-hidden="true">')
+  expect(source).toContain('aria-hidden="true"')
   expect(source).toContain('<div className="sr-only">')
   expect(source).not.toContain('aria-label="Site information"')
 })

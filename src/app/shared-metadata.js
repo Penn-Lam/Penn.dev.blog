@@ -6,9 +6,9 @@
  */
 export const sharedMetadata = {
   name: 'Penn Lam',
-  title: 'Penn Lam — AI Agent Developer & Technical Founder',
+  title: 'Penn Lam — Product, Design & Growth Engineering',
   description:
-    'Shenzhen-based AI Infra Developer & technical founder, building agent memory infrastructure and next-gen AI-first social platforms with a hacker’s mindset.',
+    'Living in Beijing, spending my days on product, design, and growth engineering—building interesting software for humans.',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://pennlam.com',
   ogImage: {
     width: 1200,

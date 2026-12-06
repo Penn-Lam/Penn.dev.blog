@@ -2,7 +2,7 @@ import { SITE_URL } from '@/data/site-content'
 
 export const LLMS_TEXT = `# Penn Lam
 
-> Personal website and public notebook of Penn Lam (林芃芃), a Shenzhen-based AI agent developer and technical founder working on agent memory infrastructure and AI-first products.
+> Personal website and public notebook of Penn Lam (林芃芃), based in Beijing, focused on product, design, and growth engineering—building interesting products for humans.
 
 ## When to use this site
 

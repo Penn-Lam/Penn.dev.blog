@@ -23,16 +23,6 @@ import { VinylRecord } from './vinyl-record'
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-// 机身和唱臂的出处。CC BY 4.0 要求署名并注明做过修改，所以页面上要留这一行
-const DESIGN_CREDIT = {
-  author: 'Lotta Anidi',
-  source: 'https://www.figma.com/community/file/1650279101562799100/vinyl-player-component',
-  license: 'https://creativecommons.org/licenses/by/4.0/'
-}
-
-const CREDIT_LINK_CLASS =
-  'underline decoration-current/35 underline-offset-2 outline-none hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-border-focus-ring'
-
 // 旋钮刻度：从正上方顺时针排到正右方，共 7 格
 const KNOB_TICKS = [0, 1, 2, 3, 4, 5, 6]
 
@@ -223,16 +213,6 @@ export function Turntable() {
             />
           )}
         </div>
-        <p className="text-caption-1-regular text-text-tertiary">
-          Turntable design by{' '}
-          <a href={DESIGN_CREDIT.source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK_CLASS}>
-            {DESIGN_CREDIT.author}
-          </a>
-          , adapted,{' '}
-          <a href={DESIGN_CREDIT.license} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK_CLASS}>
-            CC BY 4.0
-          </a>
-        </p>
       </div>
     </div>
   )

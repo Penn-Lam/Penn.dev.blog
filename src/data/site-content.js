@@ -10,10 +10,10 @@ export const PROFILE_URLS = [
 ]
 
 export const HOME_CONTENT = {
-  title: 'Penn Lam — AI Agent Developer and Technical Founder',
+  title: 'Penn Lam — Product, Design & Growth Engineering',
   introduction: [
-    'Hi, I’m Penn Lam (林芃芃), an AI agent developer and technical founder based in Shenzhen, China. I work on infrastructure for agent memory and AI-first social products, with a focus on turning emerging model capabilities into reliable software that people can use.',
-    'My background spans computer science, metaverse research, generative AI, frontend and backend engineering, and product building. I approach these areas with a hacker’s mindset: learn by making, test ideas in real workflows, document what survives, and share the useful parts openly.',
+    'Hi, I’m Penn Lam (林芃芃), living in Beijing and spending my days on product, design, and growth engineering, with good coffee and popping keeping the rhythm. I want to build interesting things for humans—software with warmth, quiet craft, and a little light left on inside.',
+    'My work sits where product thinking, interface design, and growth engineering meet. I learn by making, test ideas in real workflows, care about the tactile details people notice when they spend time with software, and share what survives openly.',
     'This site is my public notebook and portfolio. Writing contains technical articles and lessons from building software; Journey records milestones and changes over time; Stack lists tools I have tested in daily work; Workspace documents my working environment; Visual collects photography and AI-generated art; and Bookmarks is a curated reference library.',
     'Use this site when you need Penn’s first-hand writing, project context, tool choices, or public professional profiles. For machine-readable navigation, start with llms.txt or sitemap.xml. For collaboration or a professional introduction, use the verified public channels listed on the Contact page.'
   ]
@@ -22,13 +22,14 @@ export const HOME_CONTENT = {
 export const TRUST_PAGES = {
   about: {
     title: 'About Penn Lam',
-    description: 'Background, work, and interests of Penn Lam, an AI agent developer and technical founder.',
+    description:
+      'Background, work, and interests of Penn Lam, focused on product, design, and growth engineering in Beijing.',
     sections: [
       {
         heading: 'Background',
         paragraphs: [
-          'I’m Penn Lam (林芃芃), an AI agent developer and technical founder based in Shenzhen, China. I studied computer science and explored the metaverse before concentrating on generative AI, agent infrastructure, and AI-first products. I care about software that extends personal computing without hiding its limits from the people who rely on it.',
-          'My work crosses product engineering and infrastructure. Current interests include durable memory for software agents, the interfaces through which people direct autonomous systems, and social products designed around AI from the beginning rather than added later. I prefer small, testable experiments and clear system boundaries over speculative complexity.'
+          'I’m Penn Lam (林芃芃), based in Beijing, China, working across product, design, and growth engineering. I studied computer science and have spent years building across interactive software and AI-native tools. Today my focus is simple: crafting interesting, thoughtfully made products for humans.',
+          'My work bridges product taste, design details, and growth engineering. I care about interfaces that feel warm and alive, experiments grounded in how real people actually behave, and software that earns a lasting place in someone’s day.'
         ]
       },
       {
@@ -48,7 +49,8 @@ export const TRUST_PAGES = {
   },
   contact: {
     title: 'Contact Penn Lam',
-    description: 'Verified public channels for contacting Penn Lam about AI agents, software, and collaboration.',
+    description:
+      'Verified public channels for contacting Penn Lam about product, design, growth engineering, and collaboration.',
     sections: [
       {
         heading: 'How to reach me',
@@ -100,7 +102,7 @@ export const TRUST_PAGES = {
 }
 
 export const SECTION_SUMMARIES = {
-  writing: 'Technical articles and practical notes about software engineering, AI agents, and building products.',
+  writing: 'Notes and essays about product, design, growth engineering, and building software for humans.',
   journey: 'A chronological record of Penn Lam’s work, learning, projects, and milestones.',
   stack: 'Tools and software tested in real daily development and productivity workflows.',
   workspace: 'Penn Lam’s development environment, hardware, work philosophy, and project context.',

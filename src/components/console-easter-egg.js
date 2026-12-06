@@ -50,7 +50,7 @@ const hiddenCommands = {
   hire: "We're always looking for talented developers. Email us at charon@autopia.chat",
   source: 'This site is open source! Check the GitHub repo for all the code.',
   secret: '🎉 You found the secret! Try the Konami Code: ↑↑↓↓←→←→BA',
-  whois: 'Penn Lam - AI Agent Developer, Technical Founder, Popping Dancer 🤠',
+  whois: 'Penn Lam - Product, Design & Growth Engineering, Beijing',
   ping: 'Pong! 🏓',
   clear: "Console cleared (just kidding, that's on you)",
   ls: 'assets/  components/  lib/  pages/  styles/',
@@ -77,7 +77,10 @@ export function ConsoleEasterEgg() {
     // 欢迎信息
     console.info('%c' + ASCII_TITLE, 'font-family: monospace; font-size: 10px; line-height: 1.2; color: #6366f1;')
     console.info('%c✨ Welcome to Penn.dev!', 'font-size: 14px; font-weight: bold; color: #6366f1;')
-    console.info('%c📝 A technical blog by Penn Lam - AI Agent Developer', 'font-size: 12px; color: #64748b;')
+    console.info(
+      '%c📝 A personal site by Penn Lam — Product, Design & Growth Engineering',
+      'font-size: 12px; color: #64748b;'
+    )
     console.info('')
 
     if (isDevToolsOpen) {

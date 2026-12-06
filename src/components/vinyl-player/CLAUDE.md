@@ -27,7 +27,7 @@ vinyl-record.module.css: 唱片样式，尺寸全部按直径的百分比写；�
 
 ## 约定
 机身（含投影和旋钮）与唱臂是从 Figma 社区文件 Vinyl player component (Community) 的设计稿里导出的原图，放在 `public/turntable/`。原稿上的作者标志和唱片封面没有用。
-出处：Lotta Anidi，https://www.figma.com/community/file/1650279101562799100/vinyl-player-component ，许可 CC BY 4.0。许可要求署名并注明改动，所以唱机旁边那行 “Turntable design by Lotta Anidi, adapted, CC BY 4.0” 不能删。
+出处：Lotta Anidi，https://www.figma.com/community/file/1650279101562799100/vinyl-player-component ，许可 CC BY 4.0。许可要求署名并注明改动，所以 `/bookmarks/music` 唱片柜下方的 “Turntable design by Lotta Anidi, adapted, CC BY 4.0” 不能删（位于 `shelves/record-shelf.js`）。
 导出方法见 `public/CLAUDE.md`。机身拼缝的强度是原稿的一半。
 唱片只有一种画法：黑胶盘面，片芯印封面；没有封面或封面取不到时片芯是红色。架上和转盘上不许各画一套，否则唱片飞上转盘的瞬间会变样。
 旋钮是真的音量：拖动、方向键都能调，刻度亮到当前音量为止。
