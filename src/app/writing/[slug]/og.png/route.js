@@ -26,7 +26,8 @@ export async function GET(_, props) {
 
   try {
     const seoData = await getWritingSeo(slug, isDevelopment ? true : isEnabled)
-    const title = seoData?.seo?.ogImageTitle || seoData?.seo?.title
+    // 没填 SEO 条目的文章用文章自己的标题，不退回栏目图。
+    const title = seoData?.seo?.ogImageTitle || seoData?.seo?.title || seoData?.title
 
     if (!title) return renderOgImage(FALLBACK)
 

@@ -17,6 +17,10 @@ const MARGIN = 72
 
 const TITLE_WIDTH = 1200 - MARGIN * 2
 
+const RECORD_ADVANCE = 1.9
+
+const MIN_ONE_LINE_SIZE = 60
+
 // 唱片能顶替的标点。只认标题中间的那一个，句末标点保留。
 const BREAK_MARK = /——|[，,：:、；;—–|｜]/
 
@@ -118,10 +122,12 @@ const renderWords = (text, fontSize, keyPrefix) =>
 const PostTitle = ({ title, media }) => {
   const { head, tail } = splitTitle(title)
   const length = visualLength(head + tail)
-  const fontSize = titleSize(length)
+  // 唱片约占 1.9 个字宽。只差一点就能排成一行时，缩小字号排成一行，免得唱片独自掉到下一行。
+  const oneLineSize = Math.floor(TITLE_WIDTH / (length + RECORD_ADVANCE))
+  const fontSize = oneLineSize >= MIN_ONE_LINE_SIZE ? Math.min(titleSize(length), oneLineSize) : titleSize(length)
   const recordSize = fontSize * 1.12
-  // 唱片约占 1.7 个字宽。一行放不下、又有标点可断时，在唱片后面换行。
-  const oneLine = (length + 1.9) * fontSize <= TITLE_WIDTH
+  // 一行放不下、又有标点可断时，在唱片后面换行。
+  const oneLine = (length + RECORD_ADVANCE) * fontSize <= TITLE_WIDTH
 
   return (
     <div

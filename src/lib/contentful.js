@@ -208,6 +208,7 @@ export const getWritingSeo = cache(async (slug, preview = isDevelopment) => {
       `query {
         postCollection(where: { slug: "${slug}" }, preview: ${preview}, limit: 1) {
           items {
+            title
             date
             seo {
               ... on Seo {
