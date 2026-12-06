@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: 依赖 @/components/icons 的图标组件；读环境变量 NEXT_PUBLIC_NETEASE_PLAYLIST_ID
+ * [OUTPUT]: 对外提供站点常量：PROFILES、LINKS、Raindrop 收藏夹 id（COLLECTION_IDS、TWEETS_COLLECTION_IDS、BOOKMARK_SHELVES）、NETEASE_PLAYLIST_ID、BROWSER_USER_AGENT 等
+ * [POS]: lib/ 的常量出处。外部服务的 id 和站点级固定值只在这里登记，其他文件引用名称，不重复写值。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 import {
   ArmchairIcon,
   Bookmark01Icon,
@@ -92,8 +98,9 @@ export const BOOKMARK_SHELVES = {
   56369365: 'bookshelf' // books
 }
 
-// 网易云歌单：/bookmarks/music 的唱机播它，黑胶柜摆它最新加入的歌
-export const NETEASE_PLAYLIST_ID = process.env.NEXT_PUBLIC_NETEASE_PLAYLIST_ID || '450272643'
+// 网易云歌单「PennLam.com」：/bookmarks/music 的唱机播它，黑胶柜摆它最新加入的歌
+// 默认值与线上一致；环境变量只在要临时换歌单时设置
+export const NETEASE_PLAYLIST_ID = process.env.NEXT_PUBLIC_NETEASE_PLAYLIST_ID || '17877709387'
 
 export const LINKS = [
   {
