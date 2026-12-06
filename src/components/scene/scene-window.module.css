@@ -1,0 +1,237 @@
+/**
+ * [INPUT]: 云海图 /assets/window-sky.jpg、/assets/window-sky-dawn.jpg
+ * [OUTPUT]: scene-window.js 用的全部类名
+ * [POS]: 舷窗的实物材质。这里的颜色是塑料、玻璃和阴影的固有色，不随主题 token 变，所以写字面值。
+ *        --p 是遮光板位置（0 全开，1 全关），由 JS 逐帧写入。
+ *        --d 是 Dawn 材质的开关：.light 与 .dusk 两套图层按它交叉淡入。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
+
+.window {
+  --p: 0;
+  --d: 0;
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 160px;
+  padding: 0;
+  border: 0;
+  border-radius: 46px / 50px;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.window[data-scene='dawn'] {
+  --d: 1;
+}
+
+.window.dragging {
+  cursor: grabbing;
+}
+
+.window i {
+  position: absolute;
+  display: block;
+}
+
+.light {
+  opacity: calc(1 - var(--d));
+  transition: opacity 0.4s ease;
+}
+
+.dusk {
+  opacity: var(--d);
+  transition: opacity 0.4s ease;
+}
+
+/* ---- 外框：投影、外壳、斜面、滑槽、内圈 ---- */
+
+.drop {
+  inset: 0;
+  border-radius: 46px / 50px;
+}
+
+.drop.light {
+  box-shadow:
+    0 0 0 1px rgba(70, 50, 40, 0.07),
+    0 2px 4px rgba(70, 50, 40, 0.1),
+    0 20px 36px -16px rgba(70, 50, 40, 0.38);
+}
+
+.drop.dusk {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 20px 36px -16px rgba(28, 20, 60, 0.6);
+}
+
+.housing {
+  inset: 0;
+  border-radius: 46px / 50px;
+}
+
+.housing.light {
+  background: linear-gradient(165deg, #f0ece8 0%, #dcd6d0 45%, #c5bdb6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(70, 50, 40, 0.12);
+}
+
+.housing.dusk {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.bevel {
+  inset: 4px;
+  border-radius: 42px / 46px;
+}
+
+.bevel.light {
+  background: linear-gradient(180deg, #f8f6f4, #ddd7d1);
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 50, 40, 0.14),
+    inset 0 1px 0 #fff;
+}
+
+.bevel.dusk {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.channel {
+  inset: 9px;
+  border-radius: 37px / 41px;
+}
+
+.channel.light {
+  background: linear-gradient(180deg, #8d857d 0%, #b8b0a8 20%, #d9d3cd 58%, #ebe7e3 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 50, 40, 0.22),
+    inset 0 4px 7px rgba(40, 30, 25, 0.35);
+}
+
+.channel.dusk {
+  background: linear-gradient(180deg, rgba(24, 18, 56, 0.42), rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0.22));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 4px 7px rgba(24, 18, 56, 0.35);
+}
+
+.inner {
+  inset: 14px;
+  border-radius: 32px / 36px;
+}
+
+.inner.light {
+  background: linear-gradient(180deg, #e0dbd6, #f8f6f4);
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 50, 40, 0.2),
+    inset 0 2px 1px rgba(255, 255, 255, 0.7);
+}
+
+.inner.dusk {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.26));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+/* ---- 窗玻璃：白天云海与黄昏云海两张图 ---- */
+
+.pane {
+  inset: 19px;
+  overflow: hidden;
+  border-radius: 27px / 31px;
+}
+
+.sky {
+  inset: 0;
+  background: #b9d9f7 url('/assets/window-sky.jpg') center / cover no-repeat;
+}
+
+.skyDawn {
+  background: #8f86b0 url('/assets/window-sky-dawn.jpg') center / cover no-repeat;
+}
+
+.glass {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 28%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(50, 38, 32, 0.34),
+    inset 0 4px 8px rgba(30, 20, 15, 0.14);
+  pointer-events: none;
+}
+
+/* ---- 遮光板：在滑槽里走，下沿是一条弧 ---- */
+
+.track {
+  inset: 9px;
+  overflow: hidden;
+  border-radius: 37px / 41px;
+  pointer-events: none;
+}
+
+.shade {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(17px + var(--p) * 125px);
+  border-radius: 0 0 51px 51px / 0 0 8px 8px;
+  filter: drop-shadow(0 3px 4px rgba(30, 20, 15, 0.32));
+  transition: height 0.25s ease;
+}
+
+.face {
+  inset: 0;
+  border-radius: inherit;
+}
+
+.face.light {
+  background: linear-gradient(180deg, #a79e95 0%, #bdb5ac 30%, #c9c1b9 78%, #d6cfc8 100%);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -5px 6px -3px rgba(70, 50, 40, 0.25);
+}
+
+.face.dusk {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.24));
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* 把手：遮光板下沿上方一道刻线 */
+.shade::after {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 46px;
+  height: 5px;
+  margin-left: -23px;
+  border-radius: 0 0 23px 23px / 0 0 5px 5px;
+  box-shadow:
+    inset 0 -1px 0 rgba(70, 50, 40, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+  content: '';
+}
+
+/* 悬停时遮光板下探 4px，提示它能动 */
+.window:hover .shade {
+  height: calc(21px + var(--p) * 121px);
+}
+
+.window.dragging .shade,
+.window.moving .shade {
+  height: calc(17px + var(--p) * 125px);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .dusk,
+  .shade {
+    transition: none;
+  }
+}

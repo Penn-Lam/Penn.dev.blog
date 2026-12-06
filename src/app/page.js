@@ -5,9 +5,9 @@ import { ClientOnly } from '@/components/client-only'
 import { FloatingHeader } from '@/components/floating-header'
 import { PageTitle } from '@/components/page-title'
 import { PenflowSignature } from '@/components/penflow-signature'
+import { SceneWindow } from '@/components/scene/scene-window'
 import { ScreenLoadingSpinner } from '@/components/screen-loading-spinner'
 import { ScrollArea } from '@/components/scroll-area'
-import { SunnyOverlay, SunnyToggle } from '@/components/sunny-mode'
 import { WritingList } from '@/components/writing-list'
 import { HOME_CONTENT, PROFILE_URLS, SITE_URL } from '@/data/site-content'
 import { getAllPosts } from '@/lib/contentful'
@@ -40,28 +40,29 @@ export default async function Home() {
 
   return (
     <ScrollArea useScrollAreaId>
-      <SunnyOverlay />
       <FloatingHeader scrollTitle="Penn" />
       <div className="content-wrapper">
         <div className="content">
           <PageTitle title={HOME_CONTENT.title} className="sr-only" />
-          <p aria-hidden="true">
-            Hi, I'm Penn Lam（林芃芃） 👋
-            <br />
-            AI Agent Developer, Technical Founder, and Popping Dancer 🤠
-            <br />
-            Exploring the possibilities of AIGC.
-            <br />
-            Born in China, CS undergraduate, Metaverse track, now hacking AI in Shenzhen.
-            <br />
-            Bridging GenAI × personal computing — let's connect and shape the future together.
-          </p>
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-8">
+            <p aria-hidden="true" className="min-w-0 flex-1">
+              Hi, I'm Penn Lam（林芃芃） 👋
+              <br />
+              AI Agent Developer, Technical Founder, and Popping Dancer 🤠
+              <br />
+              Exploring the possibilities of AIGC.
+              <br />
+              Born in China, CS undergraduate, Metaverse track, now hacking AI in Shenzhen.
+              <br />
+              Bridging GenAI × personal computing — let's connect and shape the future together.
+            </p>
+            <SceneWindow className="shrink-0" />
+          </div>
           <div className="sr-only">
             {HOME_CONTENT.introduction.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          <SunnyToggle />
           <Link
             href="/writing"
             className="text-text-primary inline-flex underline-offset-4 transition-colors hover:underline"

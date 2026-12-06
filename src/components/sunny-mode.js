@@ -1,81 +1,17 @@
 'use client'
 
 /**
- * [INPUT]: 无外部依赖，使用 public/assets/leaves.png 素材和 public/assets/summer-garden-ambience.mp3 BGM
- * [OUTPUT]: 对外提供 SunnyToggle（iOS 风格开关 + 提示语）和 SunnyOverlay（光影覆盖层）
- * [POS]: components/ 的阳光模式组件，被 app/page.js 使用
+ * [INPUT]: 依赖 scene/scene-store 的 useScene；使用 public/assets/leaves.png 素材和 public/assets/summer-garden-ambience.mp3 BGM
+ * [OUTPUT]: 对外提供 SunnyOverlay（光影覆盖层）和 syncSunnyAudio
+ * [POS]: 场景 sunny（午后树荫）的光影层，挂在 app/layout.js，全站生效。它只读场景，切换入口是 scene/scene-window.js。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef } from 'react'
 
-import { Switch } from '@/components/base/switch/switch'
-
-const STORAGE_KEY = 'sunny-mode'
+import { useScene } from '@/components/scene/scene-store'
 
 const SHUTTER_COUNT = 23
-
-const EVENT_NAME = 'sunny-mode-change'
-
-/* ========================================================================
-   共享状态 — useSyncExternalStore + CustomEvent 广播
-   ======================================================================== */
-let listeners = new Set()
-
-function subscribe(cb) {
-  listeners.add(cb)
-
-  return () => listeners.delete(cb)
-}
-
-function getSnapshot() {
-  return localStorage.getItem(STORAGE_KEY) === 'true'
-}
-
-function getServerSnapshot() {
-  return false
-}
-
-function useSunnyMode() {
-  const active = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
-
-  useEffect(() => {
-    const handler = () => listeners.forEach((cb) => cb())
-    window.addEventListener(EVENT_NAME, handler)
-
-    return () => window.removeEventListener(EVENT_NAME, handler)
-  }, [])
-
-  const toggle = useCallback(() => {
-    const next = !getSnapshot()
-    localStorage.setItem(STORAGE_KEY, String(next))
-    window.dispatchEvent(new Event(EVENT_NAME))
-  }, [])
-
-  return { active, toggle }
-}
-
-/* ========================================================================
-   BoardUI switch + 调皮提示语
-   ======================================================================== */
-export function SunnyToggle() {
-  const { active, toggle } = useSunnyMode()
-
-  return (
-    <div className="flex items-center gap-3">
-      <Switch
-        size="md"
-        cornerStyle="pill"
-        isSelected={active}
-        onChange={toggle}
-        aria-label={active ? '关闭阳光模式' : '开启阳光模式'}
-      />
-      <span className="text-body-2-regular text-text-tertiary italic">
-        {active ? 'the sun is peeking through ☀' : '← psst… try flipping this'}
-      </span>
-    </div>
-  )
-}
 
 /* ========================================================================
    阳光光影覆盖层 — fixed 定位，不阻挡交互
@@ -100,7 +36,8 @@ export function syncSunnyAudio(active, audio, createAudio = () => new Audio(BGM_
 }
 
 export function SunnyOverlay() {
-  const { active } = useSunnyMode()
+  const { scene } = useScene()
+  const active = scene === 'sunny'
   const audioRef = useRef(null)
 
   useEffect(() => {

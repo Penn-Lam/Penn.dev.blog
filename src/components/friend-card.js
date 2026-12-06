@@ -141,7 +141,11 @@ export function FriendCard({ friend }) {
       />
 
       {/* 内容覆盖层 — 对齐卡片体白色区域内部 */}
-      <div className="absolute overflow-hidden" style={{ top: '44%', bottom: '9%', left: '23%', right: '22%' }}>
+      <div
+        data-surface="paper"
+        className="absolute overflow-hidden"
+        style={{ top: '44%', bottom: '9%', left: '23%', right: '22%' }}
+      >
         <div className="flex h-full gap-2">
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="mb-4">

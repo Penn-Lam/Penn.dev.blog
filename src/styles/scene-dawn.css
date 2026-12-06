@@ -1,0 +1,203 @@
+/**
+ * [INPUT]: 覆盖 styles/theme.css 的语义 token
+ * [OUTPUT]: Dawn 场景的整页样式，选择器全部挂在 html[data-scene='dawn'] 下；场景切换时的整页交叉淡入
+ * [POS]: 场景 Dawn 的主题。属性由 components/scene/dawn-mode.js 写入，全站生效。
+ *        两条纵向色带各 34 个色标，取自参考画面的左右两列；数值由脚本生成，不手改单个色标。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
+
+/* 整页天空：左侧色带作底 */
+html[data-scene='dawn'] {
+  background: linear-gradient(
+      180deg,
+      #5a7aac 0%,
+      #5a7aab 2.7%,
+      #5a7aab 5.4%,
+      #5a7aab 8.1%,
+      #5b7bab 10.8%,
+      #5c7cac 13.4%,
+      #5e7dac 16.1%,
+      #617eab 18.8%,
+      #647faa 21.5%,
+      #6980a9 24.2%,
+      #6f82a8 26.9%,
+      #7683a6 29.6%,
+      #7d85a4 32.2%,
+      #8485a1 34.9%,
+      #8a849e 37.6%,
+      #90819a 40.3%,
+      #957e98 43%,
+      #987b95 45.7%,
+      #997793 48.4%,
+      #967391 51.1%,
+      #927090 53.8%,
+      #8c6c90 56.4%,
+      #856991 59.1%,
+      #7e6693 61.8%,
+      #776595 64.5%,
+      #706597 67.2%,
+      #6a669a 69.9%,
+      #64679c 72.6%,
+      #60689e 75.2%,
+      #5d699e 77.9%,
+      #5a6a9f 80.6%,
+      #596aa0 83.3%,
+      #586aa0 86%,
+      #586ca1 100%
+    )
+    fixed !important;
+  min-height: 100%;
+}
+
+/* 右侧色带，用横向蒙版从左到右淡入，和底色插值出楔形晚霞 */
+html[data-scene='dawn']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #5f7bae 0%,
+    #5f7cac 2.7%,
+    #617dab 5.4%,
+    #647eaa 8.1%,
+    #687fa8 10.8%,
+    #6d80a7 13.4%,
+    #7381a5 16.1%,
+    #7981a3 18.8%,
+    #8182a0 21.5%,
+    #88829d 24.2%,
+    #90819a 26.9%,
+    #967f97 29.6%,
+    #9c7d95 32.2%,
+    #9f7a93 34.9%,
+    #a17791 37.6%,
+    #a1738e 40.3%,
+    #9f6f8c 43%,
+    #9c6b8b 45.7%,
+    #98678a 48.4%,
+    #94648b 51.1%,
+    #8f618c 53.8%,
+    #895f8d 56.4%,
+    #835e8e 59.1%,
+    #7e5e90 61.8%,
+    #785e92 64.5%,
+    #726094 67.2%,
+    #6d6197 69.9%,
+    #686399 72.6%,
+    #63659c 75.2%,
+    #5f679e 77.9%,
+    #5c699f 80.6%,
+    #596aa0 83.3%,
+    #586ca0 86%,
+    #586ca1 100%
+  );
+  mask-image: linear-gradient(90deg, transparent 4%, #000 96%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 96%);
+}
+
+/* 颗粒和很淡的横向云纹 */
+html[data-scene='dawn'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' preserveAspectRatio='none'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0009 .006' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.6' intercept='-.3'/%3E%3CfeFuncG type='linear' slope='1.6' intercept='-.3'/%3E%3CfeFuncB type='linear' slope='1.6' intercept='-.3'/%3E%3CfeFuncA type='linear' slope='0' intercept='0.09'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  background-size:
+    220px 220px,
+    100% 100%;
+  mix-blend-mode: soft-light;
+}
+
+/* 页面各层底色让出天空 */
+html[data-scene='dawn'] body,
+html[data-scene='dawn'] main {
+  background: transparent !important;
+}
+
+/* 视口底部内容渐隐模糊 */
+html[data-scene='dawn'] body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 88px;
+  pointer-events: none;
+  z-index: 40;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, transparent, #000 85%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 85%);
+}
+
+/* 语义 token：文字 100% / 80% / 60% 白，表面和分隔线用低透明度白 */
+html[data-scene='dawn'] {
+  --color-background-full: transparent;
+  --color-text-primary: #fff;
+  --color-text-secondary: #fffc;
+  --color-text-tertiary: #fff9;
+  --color-text-placeholder: #fff9;
+  --color-foreground-icon-primary: #fff;
+  --color-foreground-icon-secondary: #fffc;
+  --color-foreground-icon-tertiary: #fff9;
+  --color-foreground-icon-quaternary: #fff9;
+  --color-background-secondary-default: transparent;
+  --color-background-secondary-hover: #ffffff0f;
+  --color-background-tertiary-default: #ffffff1f;
+  --color-background-tertiary-hover: #ffffff3d;
+  --color-background-primary-default: #ffffff0f;
+  --color-background-primary-hover: #ffffff1f;
+  --color-border-button-white: transparent;
+  --color-border-button-default: #ffffff1f;
+  --color-separator-border: #ffffff1f;
+  --color-separator-border-strong: #ffffff1f;
+  --color-border-table: #ffffff1f;
+  --color-accent-500: #ffffff1a;
+  --color-accent-600: #ffffff0f;
+  --color-accent-700: #ffffff0f;
+}
+
+/* 标题不走 text-primary 的地方统一成白 */
+html[data-scene='dawn'] h1,
+html[data-scene='dawn'] h2,
+html[data-scene='dawn'] h3 {
+  color: #fff !important;
+}
+
+/* 侧栏去掉卡片底、边框和阴影 */
+html[data-scene='dawn'] aside {
+  box-shadow: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+html[data-scene='dawn'] aside a {
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* 侧栏未选中的项用 60% 白 */
+html[data-scene='dawn'] aside a:not([class*='from-accent-500']),
+html[data-scene='dawn'] aside a:not([class*='from-accent-500']) * {
+  color: #fff9 !important;
+}
+
+/* 白色实物表面（Friends 的工牌）不随场景变色：标了 data-surface='paper' 的区域里，文字 token 回到浅色主题的值 */
+html[data-scene='dawn'] [data-surface='paper'] {
+  --color-text-primary: var(--color-neutral-950);
+  --color-text-secondary: var(--color-neutral-500);
+  --color-text-tertiary: var(--color-neutral-400);
+  --color-background-secondary-default: var(--color-neutral-100);
+  color: var(--color-text-primary);
+}
+
+/* 场景切换：setScene 用 View Transition 包住整页，这里只定交叉淡入的时长 */
+html.scene-switching::view-transition-old(root),
+html.scene-switching::view-transition-new(root) {
+  animation-duration: 0.5s;
+}

@@ -1,5 +1,6 @@
 /**
- * [INPUT]: 依赖 @/globals.css、BoardUI 语义 token、SiteSidebar、shared-metadata、Contentful preload
+ * [INPUT]: 依赖 @/globals.css、BoardUI 语义 token、SiteSidebar、shared-metadata、Contentful preload、
+ *          场景层 SunnyOverlay 与 DawnMode（全站生效，切换入口在首页的 SceneWindow）
  * [OUTPUT]: RootLayout, metadata, viewport; site shell, theme, and local font variables
  *           (--font-ia-writer-quattro-s / --font-paper-mono / --font-covered-by-your-grace / --font-fz-pingxian-yasong；
  *           字体栈在 styles/theme.css)
@@ -21,8 +22,10 @@ import { ConsoleEasterEgg } from '@/components/console-easter-egg'
 import { EyeIcon } from '@/components/icons'
 import { SiteNotifications } from '@/components/notifications'
 import { DialogStateProvider } from '@/components/quick-post-button'
+import { DawnMode } from '@/components/scene/dawn-mode'
 import { SidebarCollapseProvider } from '@/components/sidebar-collapse'
 import { SiteSidebar } from '@/components/site-sidebar'
+import { SunnyOverlay } from '@/components/sunny-mode'
 import { TailwindIndicator } from '@/components/tailwind-indicator'
 import { ErrorBoundary } from '@/components/ui/error-boundary'
 import { PROFILES } from '@/lib/constants'
@@ -103,6 +106,8 @@ export default async function RootLayout({ children }) {
                 </div>
               </SidebarCollapseProvider>
             </main>
+            <SunnyOverlay />
+            <DawnMode />
             <SiteNotifications />
             <TailwindIndicator />
             <ConsoleEasterEgg />
