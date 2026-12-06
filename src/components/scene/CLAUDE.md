@@ -27,6 +27,7 @@ scene-window.module.css: 舷窗的颜色、光影和全屏暗场
 `.dim`。形状不在这里。光照约定：窗玻璃是光源，外壳背光发灰，台阶受光发白，右侧一束斜光，左下角一条斜向明暗交界线。浅色与 Dusk 是挂在
 `.window` 上的两套调色板变量，按 `data-scene` 切换。颜色是实物固有色，写字面值。
 
+scene-boot.js: 服务端组件 `SceneBootScript` 与存储键 `STORAGE_KEY`。一段放在 `<head>` 的内联脚本，在浏览器画第一帧之前读 `localStorage` 并写好 `<html data-scene>`。没有它，整页加载时会先闪一下默认主题。
 dusk-mode.js: 无界面组件。场景是 `dusk` 时给 `<html>` 写 `data-scene="dusk"`。样式在 `src/styles/scene-dusk.css`。
 
 ## 约定
@@ -41,5 +42,7 @@ dusk-mode.js: 无界面组件。场景是 `dusk` 时给 `<html>` 写 `data-scene
 触屏约定：整扇窗 `touch-action: manipulation`，手指落在窗身上页面照常滚动；只有上半截的把手区
 `.grip`（`touch-action: none`）能起手拉板。不要把 `touch-action: none` 写回整扇窗，窗会变成滚动陷阱。悬停探板只在
 `(hover: hover)` 下生效，触屏用 `:active`。窄屏上舷窗在首页水平居中（`app/page.js` 的 `self-center md:self-auto`）。
+
+首帧约定：`<html data-scene>` 有两个写入方。整页加载的第一帧由 `scene-boot.js` 写；之后的切换由 `dusk-mode.js` 写，它读 `readScene()` 的真实值，不读水合期间还是 `default` 的 hook 值。场景只存在访客的浏览器里，服务端渲染不出主题，所以首帧只能靠内联脚本。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 @/globals.css、BoardUI 语义 token、SiteSidebar、shared-metadata、Contentful preload、
- *          场景层 SunnyOverlay 与 DuskMode（全站生效，切换入口在首页的 SceneWindow）、
+ *          场景层 SunnyOverlay 与 DuskMode（全站生效，切换入口在首页的 SceneWindow）、<head> 里的 SceneBootScript（首帧前写好场景主题）、
  *          vinyl-player 的 MusicPlayerProvider 与 MiniPlayer（全站播放器挂在根布局，换页面时声音不停）
  * [OUTPUT]: RootLayout, metadata, viewport; site shell, theme, and local font variables
  *           (--font-ia-writer-quattro-s / --font-paper-mono / --font-covered-by-your-grace / --font-fz-pingxian-yasong；
@@ -24,6 +24,7 @@ import { EyeIcon } from '@/components/icons'
 import { SiteNotifications } from '@/components/notifications'
 import { DialogStateProvider } from '@/components/quick-post-button'
 import { DuskMode } from '@/components/scene/dusk-mode'
+import { SceneBootScript } from '@/components/scene/scene-boot'
 import { SidebarCollapseProvider } from '@/components/sidebar-collapse'
 import { SiteSidebar } from '@/components/site-sidebar'
 import { SunnyOverlay } from '@/components/sunny-mode'
@@ -90,6 +91,10 @@ export default async function RootLayout({ children }) {
       )}
       suppressHydrationWarning
     >
+      <head>
+        {/* 画第一帧之前写好场景主题，整页加载时不闪默认主题 */}
+        <SceneBootScript />
+      </head>
       <body className="bg-background-full text-text-primary" suppressHydrationWarning>
         <ErrorBoundary>
           <DialogStateProvider>

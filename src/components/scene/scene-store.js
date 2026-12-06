@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * [INPUT]: 依赖 react 的 useSyncExternalStore；读写 localStorage
+ * [INPUT]: 依赖 react 的 useSyncExternalStore；依赖 ./scene-boot 的 STORAGE_KEY；读写 localStorage
  * [OUTPUT]: SCENES、SCENE_LABELS、parseScene、nextScene、readScene、setScene、onSceneSwitch、useScene
  * [POS]: scene/ 的唯一状态源。全站场景三选一（default / sunny / dusk）。SceneWindow 写它，SunnyOverlay 和 DuskMode 读它。
  *        这里只换值，不做过场。过场（遮光板与全屏暗场）归 SceneWindow。
@@ -12,11 +12,11 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { STORAGE_KEY } from './scene-boot'
+
 export const SCENES = ['default', 'sunny', 'dusk']
 
 export const SCENE_LABELS = { default: 'Morning', sunny: 'Afternoon', dusk: 'Dusk' }
-
-const STORAGE_KEY = 'home-scene'
 
 // 旧版只有阳光模式一个布尔值。新键没写过时，沿用旧键的选择。
 const LEGACY_SUNNY_KEY = 'sunny-mode'
