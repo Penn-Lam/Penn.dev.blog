@@ -6,7 +6,6 @@
  */
 import { EasterEgg } from '@/components/easter-egg'
 import { FloatingHeader } from '@/components/floating-header'
-import { GradientBg4 } from '@/components/gradient-bg'
 import { NotionMentionLink } from '@/components/notion-mention-link'
 import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
@@ -17,7 +16,6 @@ import { getPageSeo } from '@/lib/contentful'
 export default async function StackPage() {
   return (
     <ScrollArea>
-      <GradientBg4 />
       <FloatingHeader title="Stack" />
       <div className="content-wrapper">
         <div className="content">

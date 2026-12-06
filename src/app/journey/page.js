@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 
 import { FloatingHeader } from '@/components/floating-header'
-import { GradientBg3 } from '@/components/gradient-bg'
 import { JourneyCard } from '@/components/journey-card'
 import { PageTitle } from '@/components/page-title'
 import { ScreenLoadingSpinner } from '@/components/screen-loading-spinner'
@@ -45,7 +44,6 @@ export default async function Journey() {
 
   return (
     <ScrollArea useScrollAreaId>
-      <GradientBg3 />
       <FloatingHeader scrollTitle="Journey" />
       <div className="content-wrapper">
         <div className="content">

@@ -1,5 +1,4 @@
 import { FloatingHeader } from '@/components/floating-header'
-import { GradientBg5 } from '@/components/gradient-bg'
 import { MusingsList } from '@/components/musings-list'
 import { PageTitle } from '@/components/page-title'
 import { QuickPostButton } from '@/components/quick-post-button'
@@ -49,7 +48,6 @@ export default async function MusingsPage({ searchParams }) {
   if (musings === null) {
     return (
       <ScrollArea useScrollAreaId>
-        <GradientBg5 />
         <FloatingHeader scrollTitle="Musings" />
         <div className="content-wrapper">
           <div className="content">
@@ -83,7 +81,6 @@ export default async function MusingsPage({ searchParams }) {
 
   return (
     <ScrollArea useScrollAreaId>
-      <GradientBg5 />
       <FloatingHeader scrollTitle="Musings" />
       <div className="content-wrapper">
         <div className="content">

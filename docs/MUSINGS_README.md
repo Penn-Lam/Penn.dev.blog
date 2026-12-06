@@ -74,8 +74,7 @@ src/
 └── components/
     ├── musings-list.js          # Content display component
     ├── quick-post-button.js     # Publishing interface
-    ├── tag-filter.js            # Tag filtering system
-    └── gradient-bg.js           # Theme background
+    └── tag-filter.js            # Tag filtering system
 ```
 
 #### Key Features

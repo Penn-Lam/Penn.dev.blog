@@ -7,7 +7,6 @@
 
 import { FloatingHeader } from '@/components/floating-header'
 import { FriendCard } from '@/components/friend-card'
-import { GradientBg5 } from '@/components/gradient-bg'
 import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
 import { SubmitFriendDialog } from '@/components/submit-friend/dialog'
@@ -17,7 +16,6 @@ import { getPageSeo } from '@/lib/contentful'
 export default function FriendsPage() {
   return (
     <ScrollArea>
-      <GradientBg5 />
       <FloatingHeader title="Friends" />
       <div className="content-wrapper">
         <div className="content">

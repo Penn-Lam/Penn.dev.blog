@@ -5,7 +5,6 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import { FloatingHeader } from '@/components/floating-header'
-import { GradientBg4 } from '@/components/gradient-bg'
 import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
 import DeskComputer from '@/components/workspace/desk-computer/desk-computer'
@@ -19,7 +18,6 @@ import { cx } from '@/utils/cx'
 export default async function Workspace() {
   return (
     <ScrollArea>
-      <GradientBg4 />
       <FloatingHeader title="Workspace" />
       <div className="content-wrapper">
         <div className="content">

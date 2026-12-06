@@ -1,5 +1,4 @@
 import { FloatingHeader } from '@/components/floating-header'
-import { GradientBg4 } from '@/components/gradient-bg'
 import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
 import { VisualExplorer } from '@/components/visual/visual-explorer'
@@ -8,7 +7,6 @@ import { getPageSeo } from '@/lib/contentful'
 export default async function VisualPage() {
   return (
     <ScrollArea>
-      <GradientBg4 />
       <FloatingHeader title="Visual" />
       <div className="content-wrapper">
         <div className="content">
