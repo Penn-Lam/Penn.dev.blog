@@ -45,4 +45,6 @@ dusk-mode.js: 无界面组件。场景是 `dusk` 时给 `<html>` 写 `data-scene
 
 首帧约定：`<html data-scene>` 有两个写入方。整页加载的第一帧由 `scene-boot.js` 写；之后的切换由 `dusk-mode.js` 写，它读 `readScene()` 的真实值，不读水合期间还是 `default` 的 hook 值。场景只存在访客的浏览器里，服务端渲染不出主题，所以首帧只能靠内联脚本。
 
+云海图是 480×720 的 WebP，用 `slimdeer` 压缩（每张约 2KB）。换图时先出 PNG 再 `slimdeer <图>.png --format webp`；slimdeer 0.3.1 不认 ffmpeg 写出的 JPEG（文件头没有 JFIF 段），所以不要拿 JPEG 直接喂。
+
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

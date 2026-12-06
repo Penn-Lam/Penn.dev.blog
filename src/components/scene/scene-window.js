@@ -3,7 +3,7 @@
 /**
  * [INPUT]: 依赖 ./scene-store 的 useScene、readScene、nextScene、SCENE_LABELS；依赖 @/utils/cx；
  *          依赖 ./scene-window-shapes 的各层轮廓；依赖 react-dom 的 createPortal（把全屏暗场挂到 body）；
- *          云海图 public/assets/window-sky.jpg 与 window-sky-dusk.jpg；
+ *          云海图 public/assets/window-sky.webp 与 window-sky-dusk.webp；
  *          音效 public/assets/shade-flip.mp3（关窗声在 0 秒，开窗声在 0.6 秒，和动画时间对齐）
  * [OUTPUT]: SceneWindow（舷窗形状的场景切换按钮）、playFlipSound
  * [POS]: scene/ 的唯一切换入口，放在首页自我介绍右侧。点一下：遮光板关上、场景换到下一个、遮光板打开。
@@ -399,13 +399,13 @@ export function SceneWindow({ className }) {
           <path d={GLASS} className={styles.gasket} />
           <g clipPath={`url(#${ID}-glass)`}>
             <image
-              href="/assets/window-sky.jpg"
+              href="/assets/window-sky.webp"
               width="120"
               height={WINDOW_HEIGHT}
               preserveAspectRatio="xMidYMid slice"
             />
             <image
-              href="/assets/window-sky-dusk.jpg"
+              href="/assets/window-sky-dusk.webp"
               width="120"
               height={WINDOW_HEIGHT}
               preserveAspectRatio="xMidYMid slice"
