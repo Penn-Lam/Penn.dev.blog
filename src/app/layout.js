@@ -18,7 +18,7 @@ import localFont from 'next/font/local'
 import { draftMode } from 'next/headers'
 import Script from 'next/script'
 
-import { sharedMetadata } from '@/app/shared-metadata'
+import { sharedMetadata, sharedOpenGraph } from '@/app/shared-metadata'
 import { ConsoleEasterEgg } from '@/components/console-easter-egg'
 import { EyeIcon } from '@/components/icons'
 import { SiteNotifications } from '@/components/notifications'
@@ -156,26 +156,7 @@ export const metadata = {
   publisher: sharedMetadata.name,
   category: 'technology',
   keywords: ['Penn Lam', '林芃芃', 'product', 'design', 'growth engineering', 'pennlam.com'],
-  openGraph: {
-    title: {
-      default: sharedMetadata.title,
-      template: `%s — ${sharedMetadata.title}`
-    },
-    description: sharedMetadata.description,
-    alt: sharedMetadata.title,
-    type: 'website',
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://pennlam.com',
-    siteName: sharedMetadata.name,
-    locale: 'en_IE',
-    images: [
-      {
-        url: '/opengraph-image',
-        width: sharedMetadata.ogImage.width,
-        height: sharedMetadata.ogImage.height,
-        alt: sharedMetadata.title
-      }
-    ]
-  },
+  openGraph: sharedOpenGraph,
   alternates: {
     canonical: '/'
   },

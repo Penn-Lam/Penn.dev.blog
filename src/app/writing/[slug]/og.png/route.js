@@ -1,18 +1,18 @@
+/**
+ * [INPUT]: 依赖 lib/og.js 的 renderOgImage、formatOgDate；lib/contentful 的 getAllPostSlugs、getWritingSeo
+ * [OUTPUT]: /writing/<slug>/og.png（文章页版式：标题里夹一张唱片，网址行带发布日期）
+ * [POS]: 文章 OG 图的路由。构建时按全部文章 slug 静态生成；取数失败时退回只有栏目名的图，不让分享图 500。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 import { draftMode } from 'next/headers'
-import { ImageResponse } from 'next/og'
 
-import { sharedMetadata } from '@/app/shared-metadata'
-import { OpenGraphImage } from '@/components/og-image'
 import { getAllPostSlugs, getWritingSeo } from '@/lib/contentful'
-import { getBoldFont, getRegularFont } from '@/lib/fonts'
+import { formatOgDate, renderOgImage } from '@/lib/og'
 import { isDevelopment } from '@/lib/utils'
 
 export const dynamic = 'force-static'
 
-export const size = {
-  width: sharedMetadata.ogImage.width,
-  height: sharedMetadata.ogImage.height
-}
+const FALLBACK = { variant: 'section', title: 'Writing', path: 'writing', cover: '9' }
 
 export async function generateStaticParams() {
   const allPosts = await getAllPostSlugs()
@@ -21,84 +21,24 @@ export async function generateStaticParams() {
 }
 
 export async function GET(_, props) {
-  const params = await props.params
+  const { slug } = await props.params
   const { isEnabled } = await draftMode()
-  const { slug } = params
 
   try {
-    const [seoData, regularFontData, boldFontData] = await Promise.all([
-      getWritingSeo(slug, isDevelopment ? true : isEnabled),
-      getRegularFont(),
-      getBoldFont()
-    ])
+    const seoData = await getWritingSeo(slug, isDevelopment ? true : isEnabled)
+    const title = seoData?.seo?.ogImageTitle || seoData?.seo?.title
 
-    if (!seoData || !seoData.seo) {
-      // Return a default OG image for posts that don't have SEO data
-      return new ImageResponse(<OpenGraphImage title="Blog Post" description="by Penn" url="writing" />, {
-        ...size,
-        fonts: [
-          {
-            name: 'iA Writer Quattro S',
-            data: regularFontData,
-            style: 'normal',
-            weight: 400
-          },
-          {
-            name: 'iA Writer Quattro S',
-            data: boldFontData,
-            style: 'normal',
-            weight: 700
-          }
-        ]
-      })
-    }
+    if (!title) return renderOgImage(FALLBACK)
 
-    const {
-      seo: { title, ogImageTitle, ogImageSubtitle }
-    } = seoData
-
-    return new ImageResponse(
-      <OpenGraphImage title={ogImageTitle || title} description={ogImageSubtitle || 'by Penn'} url="writing" />,
-      {
-        ...size,
-        fonts: [
-          {
-            name: 'iA Writer Quattro S',
-            data: regularFontData,
-            style: 'normal',
-            weight: 400
-          },
-          {
-            name: 'iA Writer Quattro S',
-            data: boldFontData,
-            style: 'normal',
-            weight: 700
-          }
-        ]
-      }
-    )
+    return renderOgImage({
+      title,
+      path: 'writing',
+      date: formatOgDate(seoData.date || seoData.sys?.firstPublishedAt),
+      seed: slug
+    })
   } catch (error) {
     console.error('Error generating OG image for slug:', slug, error)
 
-    // Return a simple fallback OG image if everything fails
-    const [regularFontData, boldFontData] = await Promise.all([getRegularFont(), getBoldFont()])
-
-    return new ImageResponse(<OpenGraphImage title="Blog Post" description="by Penn" url="writing" />, {
-      ...size,
-      fonts: [
-        {
-          name: 'iA Writer Quattro S',
-          data: regularFontData,
-          style: 'normal',
-          weight: 400
-        },
-        {
-          name: 'iA Writer Quattro S',
-          data: boldFontData,
-          style: 'normal',
-          weight: 700
-        }
-      ]
-    })
+    return renderOgImage(FALLBACK)
   }
 }

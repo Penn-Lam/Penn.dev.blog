@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 
+import { homeOpenGraph } from '@/app/shared-metadata'
 import { ClientOnly } from '@/components/client-only'
 import { FloatingHeader } from '@/components/floating-header'
 import { PageTitle } from '@/components/page-title'
@@ -12,6 +13,8 @@ import { WritingList } from '@/components/writing-list'
 import { HOME_CONTENT, PROFILE_URLS, SITE_URL } from '@/data/site-content'
 import { getAllPosts } from '@/lib/contentful'
 import { getItemsByYear, getSortedPosts } from '@/lib/utils'
+
+export const metadata = { openGraph: homeOpenGraph }
 
 async function fetchData() {
   const allPosts = await getAllPosts()

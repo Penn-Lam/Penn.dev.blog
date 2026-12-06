@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  [INPUT]: 依赖 src/assets/og/covers 的专辑封面、src/assets/fonts 的 Instrument Serif
+  [OUTPUT]: 首页 OG 图的画面（1200×630）和 window.render(t)：t 是毫秒，画面只由 t 决定
+  [POS]: 首页 OG 图和 OG 视频的唯一源头。scripts/og/render-home.mjs 逐帧截它，导出 home.png 和 home.mp4。
+         黑底屏保版式：封面像老 DVD 待机画面那样弹跳，封面压到名字时字反色。
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pennlam.com home OG scene</title>
+    <style>
+      @font-face { font-family: 'Instrument Serif'; src: url('../../src/assets/fonts/InstrumentSerif-Regular.ttf'); font-style: normal; }
+      @font-face { font-family: 'Instrument Serif'; src: url('../../src/assets/fonts/InstrumentSerif-Italic.ttf'); font-style: italic; }
+      html, body { margin: 0; background: #0b0b0d; }
+      #og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0b0b0d; }
+      .name { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; font-family: 'Instrument Serif', serif; font-size: 232px; letter-spacing: -5px; color: #f4efe4; mix-blend-mode: difference; }
+      .cover { position: absolute; left: 0; top: 0; background: center / cover; border-radius: 3px; box-shadow: 0 12px 26px rgb(0 0 0 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+    </style>
+  </head>
+  <body>
+    <div id="og"><div class="name"><span>Penn <i>Lam</i></span></div></div>
+    <script>
+      // 一张封面一组参数：[封面文件名, 边长, 横向来回数, 纵向来回数, 横向起点, 纵向起点, 倾角]。
+      // 来回数是整数，所以 LOOP 毫秒后每张封面都回到起点，视频首尾相接。
+      const LOOP = 16000
+      const COVERS = [
+        ['5', 228, 2, 3, 0.96, 0.9, -7],
+        ['9', 200, 3, 2, 1.97, 1.1, 6],
+        ['7', 190, 2, 5, 0.03, 1.95, -5],
+        ['10', 214, 3, 4, 1.04, 0.06, 8],
+        ['2', 180, 1, 4, 0.5, 0.02, -9]
+      ]
+      const stage = document.getElementById('og')
+      const bounce = (u) => Math.abs((((u % 2) + 2) % 2) - 1)
+      const nodes = COVERS.map(([file, size]) => {
+        const node = document.createElement('div')
+        node.className = 'cover'
+        node.style.width = node.style.height = `${size}px`
+        node.style.backgroundImage = `url('../../src/assets/og/covers/${file}.jpg')`
+        stage.append(node)
+        return node
+      })
+
+      window.LOOP = LOOP
+      window.render = (t) => {
+        COVERS.forEach(([, size, turnsX, turnsY, startX, startY, tilt], index) => {
+          const x = bounce(startX + (2 * turnsX * t) / LOOP) * (1200 - size)
+          const y = bounce(startY + (2 * turnsY * t) / LOOP) * (630 - size)
+          nodes[index].style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`
+        })
+      }
+      window.render(0)
+    </script>
+  </body>
+</html>

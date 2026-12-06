@@ -21,6 +21,7 @@ stack/labels/: /stack 卡带的贴纸图，每个工具一张 `<slug>.webp`，48
 shelves/art/、shelves/music/: /bookmarks/art 与 /bookmarks/music 的封面，`<条目 id>.webp`。条目清单在 `src/data/shelves/`，文件名要和条目的 id 对上
 turntable/CREDITS.txt: 唱机原图的出处、许可（CC BY 4.0）和改动说明
 turntable/body.webp、arm.webp: /bookmarks/music 唱机的机身（含投影、旋钮）和唱臂，880×880 透明底，机身占中间 800×800。从设计稿 PDF 导出：用 qpdf 解开后等长抹掉不要的绘制指令，用 pdftoppm 分别渲染在白底和黑底上，再由两张图反推透明度。pdftocairo 和转 SVG 的路子会把原稿的混合效果渲染发灰，不能用
+og/home.mp4: 首页 og:video，1200×630、16 秒、无声 H.264，首尾相接。由 scripts/og/render-home.mjs 导出，和 src/assets/og/home.png 是同一次截帧，不手工替换
 library/desk-computer.svg: /workspace 桌面电脑的等轴测图，约 480KB，组件挂载时拉取。来自 Pin UI（MIT）
 ha/: Home Assistant 相关静态 CSS
 test-musings.json: 随想测试数据
