@@ -3,7 +3,7 @@
 /**
  * [INPUT]: 依赖 ./scene-store 的 useScene、readScene、nextScene、SCENE_LABELS；依赖 @/utils/cx；
  *          依赖 ./scene-window-shapes 的各层轮廓；依赖 react-dom 的 createPortal（把全屏暗场挂到 body）；
- *          云海图 public/assets/window-sky.jpg 与 window-sky-dawn.jpg；
+ *          云海图 public/assets/window-sky.jpg 与 window-sky-dusk.jpg；
  *          音效 public/assets/shade-flip.mp3（关窗声在 0 秒，开窗声在 0.6 秒，和动画时间对齐）
  * [OUTPUT]: SceneWindow（舷窗形状的场景切换按钮）、playFlipSound
  * [POS]: scene/ 的唯一切换入口，放在首页自我介绍右侧。点一下：遮光板关上、场景换到下一个、遮光板打开。
@@ -11,6 +11,8 @@
  *        舷窗是一张内联 SVG：形状来自 scene-window-shapes.js，颜色和光影在 scene-window.module.css。
  *        整页的明暗跟着遮光板走，舷窗是光源：板越往下页面越暗，离窗越远暗得越早，关严时全黑，场景在全黑里换。
  *        拖动遮光板时同样生效。
+ *        触屏：轻点整扇窗切换；拉板只从上半截的把手区（.grip）起手，窗身其余位置不拦页面滚动。
+ *        手指拉过四成或往下一甩就算关窗，换场景那一下手机轻震（浏览器支持时）。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
@@ -58,6 +60,16 @@ const FLIP_SOUND_VOLUME = 0.5
 // 拖过六成松手算一次切换，没拖够弹回
 const DRAG_COMMIT = 0.6
 
+// 手指拉板比鼠标短促：拉过四成就算数；或者往下甩一下（松手前的速度够快、且已经拉出一小段）
+const TOUCH_DRAG_COMMIT = 0.4
+
+const FLING_SPEED = 0.5 // 窗坐标系下的像素每毫秒
+
+const FLING_MIN_TRAVEL = 0.12
+
+// 换场景那一下的震动时长（毫秒）。只有支持 Vibration API 的手机会震，iOS Safari 不支持
+const SWITCH_BUZZ_MS = 10
+
 const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
 const easeOut = (k) => 1 - Math.pow(1 - k, 3)
@@ -88,7 +100,19 @@ export function playFlipSound(audio, createAudio = () => new Audio(FLIP_SOUND_SR
 export function SceneWindow({ className }) {
   const { scene, setScene } = useScene()
   const rootRef = useRef(null)
-  const motion = useRef({ p: 0, raf: 0, busy: false, startY: null, dragged: false })
+
+  const motion = useRef({
+    p: 0,
+    raf: 0,
+    busy: false,
+    startY: null,
+    dragged: false,
+    isTouch: false,
+    lastY: 0,
+    lastAt: 0,
+    speed: 0
+  })
+
   const soundRef = useRef(null)
   const dimRef = useRef(null)
   const body = useSyncExternalStore(subscribeNever, getBody, getNoBody)
@@ -179,6 +203,9 @@ export function SceneWindow({ className }) {
 
     await tween(1, CLOSE_MS * (1 - state.p), easeInOut)
     setScene(nextScene(readScene()))
+
+    if (state.isTouch) navigator.vibrate?.(SWITCH_BUZZ_MS)
+
     await pause(HOLD_MS)
     // 开窗用缓入缓出：页面从全黑慢慢亮起来，不在第一帧就跳亮
     await tween(0, OPEN_MS, easeInOut)
@@ -190,8 +217,16 @@ export function SceneWindow({ className }) {
 
     if (state.busy) return
 
-    state.startY = event.clientY
+    state.isTouch = event.pointerType === 'touch'
     state.dragged = false
+
+    // 手指只有落在把手区才能拉板；落在窗身其他位置时不接管，页面照常滚动，轻点仍然走 onClick
+    if (state.isTouch && !event.target.closest('[data-grip]')) return
+
+    state.startY = event.clientY
+    state.lastY = event.clientY
+    state.lastAt = event.timeStamp
+    state.speed = 0
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
@@ -202,6 +237,14 @@ export function SceneWindow({ className }) {
 
     const scale = event.currentTarget.getBoundingClientRect().height / WINDOW_HEIGHT
     const dy = (event.clientY - state.startY) / scale
+    const elapsed = event.timeStamp - state.lastAt
+
+    // 松手时要用的速度：只看最近一小段，停住再松手就不算甩
+    if (elapsed > 0) {
+      state.speed = (event.clientY - state.lastY) / scale / elapsed
+      state.lastY = event.clientY
+      state.lastAt = event.timeStamp
+    }
 
     if (!state.dragged && Math.abs(dy) > 3) {
       state.dragged = true
@@ -222,7 +265,11 @@ export function SceneWindow({ className }) {
     // 没拖动时交给 onClick 处理，键盘的回车和空格也走 onClick
     if (!state.dragged) return
 
-    if (state.p > DRAG_COMMIT) flip()
+    // 手指停住超过这段时间再松手，不算甩
+    const isFling = event.timeStamp - state.lastAt < 80 && state.speed > FLING_SPEED && state.p > FLING_MIN_TRAVEL
+    const commitAt = state.isTouch ? TOUCH_DRAG_COMMIT : DRAG_COMMIT
+
+    if (event.type !== 'pointercancel' && (state.p > commitAt || isFling)) flip()
     else tween(0, 320, easeOut)
   }
 
@@ -358,11 +405,11 @@ export function SceneWindow({ className }) {
               preserveAspectRatio="xMidYMid slice"
             />
             <image
-              href="/assets/window-sky-dawn.jpg"
+              href="/assets/window-sky-dusk.jpg"
               width="120"
               height={WINDOW_HEIGHT}
               preserveAspectRatio="xMidYMid slice"
-              className={styles.skyDawn}
+              className={styles.skyDusk}
             />
             <rect width="120" height={WINDOW_HEIGHT} fill={`url(#${ID}-sheen)`} className={styles.sheen} />
             <path d={GLASS} className={styles.glassEdge} />
@@ -380,6 +427,7 @@ export function SceneWindow({ className }) {
             <rect x="0" y="14" width="120" height="28" fill={`url(#${ID}-pocket)`} />
           </g>
         </svg>
+        <span className={styles.grip} data-grip aria-hidden="true" />
       </button>
       {body && createPortal(<div ref={dimRef} className={styles.dim} aria-hidden="true" />, body)}
     </>

@@ -3,7 +3,7 @@
 /**
  * [INPUT]: 依赖 scene/scene-store 的 useScene；使用 public/assets/leaves.png 素材和 public/assets/summer-garden-ambience.mp3 BGM
  * [OUTPUT]: 对外提供 SunnyOverlay（光影覆盖层）和 syncSunnyAudio
- * [POS]: 场景 sunny（午后树荫）的光影层，挂在 app/layout.js，全站生效。它只读场景，切换入口是 scene/scene-window.js。
+ * [POS]: 场景 sunny（界面上叫 Afternoon，午后树荫）的光影层，挂在 app/layout.js，全站生效。它只读场景，切换入口是 scene/scene-window.js。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 

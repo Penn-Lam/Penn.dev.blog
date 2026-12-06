@@ -2,17 +2,19 @@
 
 /**
  * [INPUT]: 依赖 react 的 useSyncExternalStore；读写 localStorage
- * [OUTPUT]: SCENES、SCENE_LABELS、parseScene、nextScene、readScene、setScene、useScene
- * [POS]: scene/ 的唯一状态源。全站场景三选一（default / sunny / dawn）。SceneWindow 写它，SunnyOverlay 和 DawnMode 读它。
+ * [OUTPUT]: SCENES、SCENE_LABELS、parseScene、nextScene、readScene、setScene、onSceneSwitch、useScene
+ * [POS]: scene/ 的唯一状态源。全站场景三选一（default / sunny / dusk）。SceneWindow 写它，SunnyOverlay 和 DuskMode 读它。
  *        这里只换值，不做过场。过场（遮光板与全屏暗场）归 SceneWindow。
+ *        SCENE_LABELS 是给访客看的名字：一天里的三个时段，Morning、Afternoon、Dusk。
+ *        onSceneSwitch 只报访客在本页亲手切的那一次，不报进页面时读到的旧值，也不报别的标签页的改动。场景彩蛋用它。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
 import { useSyncExternalStore } from 'react'
 
-export const SCENES = ['default', 'sunny', 'dawn']
+export const SCENES = ['default', 'sunny', 'dusk']
 
-export const SCENE_LABELS = { default: '默认', sunny: '午后树荫', dawn: 'Dawn' }
+export const SCENE_LABELS = { default: 'Morning', sunny: 'Afternoon', dusk: 'Dusk' }
 
 const STORAGE_KEY = 'home-scene'
 
@@ -58,6 +60,15 @@ function getServerSnapshot() {
 export function setScene(scene) {
   localStorage.setItem(STORAGE_KEY, scene)
   window.dispatchEvent(new Event(EVENT_NAME))
+}
+
+// 只听本页 setScene 发出的事件：storage 事件和首次读取都不算“切换”
+export function onSceneSwitch(onSwitch) {
+  const handle = () => onSwitch(readScene())
+
+  window.addEventListener(EVENT_NAME, handle)
+
+  return () => window.removeEventListener(EVENT_NAME, handle)
 }
 
 export function useScene() {

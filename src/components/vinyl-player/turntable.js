@@ -1,36 +1,27 @@
 'use client'
 
-import Script from 'next/script'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { IconButton } from '@/components/base/buttons/icon-button'
 import { EjectIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon } from '@/components/icons'
-import { NETEASE_PLAYLIST_ID } from '@/lib/constants'
 
+import { HOUSE_SOURCE, useMusicPlayer } from './music-player'
 import styles from './turntable.module.css'
 import { useTurntable } from './turntable-context'
-import { useMeting } from './use-meting'
 import { VinylRecord } from './vinyl-record'
 
 /**
- * [INPUT]: 依赖 ./turntable-context 的 useTurntable；依赖 ./use-meting 的 useMeting；依赖 ./vinyl-record 的 VinylRecord；依赖 @/lib/constants 的 NETEASE_PLAYLIST_ID；依赖 next/script 按需加载 APlayer 与 MetingJS；依赖 BoardUI 的 IconButton；依赖 public/turntable 的 body.webp 与 arm.webp
+ * [INPUT]: 依赖 ./music-player 的 useMusicPlayer 与 HOUSE_SOURCE；依赖 ./turntable-context 的 useTurntable；依赖 ./vinyl-record 的 VinylRecord；依赖 BoardUI 的 IconButton；依赖 public/turntable 的 body.webp 与 arm.webp
  * [OUTPUT]: 对外提供 Turntable 组件
  * [POS]: vinyl-player 的唱机，放在 /bookmarks/music 顶部。外形是一台方形的浅灰唱机：居中的唱片、右上角的白色唱臂、左下角的音量旋钮。
  *        机身（含旋钮）和唱臂是设计稿导出的原图（public/turntable/），刻度和铭牌是这里画的，因为它们会变。
  *        转盘上的唱片用 VinylRecord，和黑胶柜封套里的那张是同一种画法：片芯印当前这首歌的封面。
- *        唱机放的是站点的网易云歌单。架上的唱片是歌单里的歌：把一张拖上来（或点一下），唱机跳到那一首；歌单播到下一首时，转盘上的唱片跟着换。
- *        点唱片本身是播放/暂停，旋钮调音量。
- *        歌单从本站的 /api/playlist 取，不走 Meting 公共接口。某一首这位访客取不到音频时，播放器自己跳到下一首，这里把架上对应的那张记成不可播。
- *        播放脚本在第一次按播放或放上唱片之后才加载。离开页面时 <meting-js> 被卸载，声音随之停止。
+ *        唱机自己不出声。它是全站播放器（music-player.js）的界面：播放、切歌、音量都转给播放器，所以离开这个页面声音不停。
+ *        架上的唱片是歌单里的歌：把一张拖上来（或点一下），播放器跳到那一首；歌单播到下一首时，转盘上的唱片跟着换。
+ *        从别的页面回来时，播放器还在放，转盘按它正在放的那一首把唱片摆上。
+ *        点唱片本身是播放/暂停，旋钮调音量。退出键让播放器停下并卸载。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
-
-const HOUSE_RECORD = {
-  id: 'house',
-  title: 'House playlist',
-  // server、type、id 三项是 <meting-js> 走接口模式的开关；真正请求的是 api 指向的本站接口，它不看这三个参数
-  audio: { server: 'netease', type: 'playlist', id: NETEASE_PLAYLIST_ID, api: '/api/playlist' }
-}
 
 // 机身和唱臂的出处。CC BY 4.0 要求署名并注明做过修改，所以页面上要留这一行
 const DESIGN_CREDIT = {
@@ -46,8 +37,6 @@ const CREDIT_LINK_CLASS =
 const KNOB_TICKS = [0, 1, 2, 3, 4, 5, 6]
 
 const KNOB_SWEEP_DEGREES = 90
-
-const DEFAULT_VOLUME = 0.7
 
 const VOLUME_KEY_STEP = 0.05
 
@@ -69,82 +58,66 @@ function statusText({ isArmed, isReady, isPlaying, isSkipping, isRecordHeld }) {
 }
 
 export function Turntable() {
-  const { platterRef, records, record, placeRecord, isRecordHeld, markUnplayable } = useTurntable()
-  const [hasPressedPlay, setHasPressedPlay] = useState(false)
-  const [isAPlayerReady, setIsAPlayerReady] = useState(false)
-  const [isMetingReady, setIsMetingReady] = useState(false)
-  const [volume, setVolumeLevel] = useState(DEFAULT_VOLUME)
-  const knobDragRef = useRef(null)
+  const { platterRef, records, record, placeRecord, isRecordHeld } = useTurntable()
 
-  // 架上的唱片有两种：歌单里的一首歌（记着自己在歌单里的位置），或者自带音源的一张
-  const playlistIndex = record?.audio?.playlistIndex ?? null
-  const isPlaylistRecord = playlistIndex != null
-  // 歌单里的歌不换音源，仍然放默认歌单，只是跳到那一首
-  const current = record && !isPlaylistRecord ? record : HOUSE_RECORD
-  const isArmed = hasPressedPlay || Boolean(record)
-
-  const isHousePlaying = current === HOUSE_RECORD
-
-  // 歌单里某一首取不到音频：架上有对应的唱片就记成不可播；自带音源的唱片记它自己
-  const handleTrackError = useCallback(
-    (index) => {
-      const failed = isHousePlaying ? records?.find((item) => item.audio?.playlistIndex === index) : record
-
-      if (failed) markUnplayable(failed.id)
-    },
-    [isHousePlaying, records, record, markUnplayable]
-  )
-
-  // 放上唱片就自动开始；退回默认歌单时不自动播放
   const {
-    containerRef,
+    isArmed,
     isReady,
     isPlaying,
     isSkipping,
     currentTrack,
     currentIndex,
-    toggle,
+    source,
+    volume,
+    togglePlay,
+    playIndex,
+    loadSource,
+    stop,
     next,
     prev,
-    switchTo,
     setVolume
-  } = useMeting(isArmed && isMetingReady, current.id, isArmed, playlistIndex, handleTrackError)
+  } = useMusicPlayer()
+
+  const knobDragRef = useRef(null)
+
+  // 架上的唱片有两种：歌单里的一首歌（记着自己在歌单里的位置），或者自带音源的一张
+  const playlistIndex = record?.audio?.playlistIndex ?? null
+  const isPlaylistRecord = playlistIndex != null
+  const isHousePlaying = source === HOUSE_SOURCE
 
   const cover = (isPlaylistRecord ? currentTrack?.cover : null) ?? record?.cover ?? currentTrack?.cover
 
-  // 放上一张歌单里的唱片：播放器已经在转，就直接跳到那一首
+  // 转盘上换了一张唱片：歌单里的歌让播放器跳到那一首，自带音源的让播放器换音源。
+  // 播放器已经在放这一张时什么都不做：从别的页面回来、或歌单自己切歌时，下面那个 effect 会把唱片摆上来，不能因此重播
   useEffect(() => {
-    if (isReady && isPlaylistRecord && playlistIndex !== currentIndex) switchTo(playlistIndex)
-    // 只在换了唱片时触发；曲目自己往下走由下一个 effect 处理
+    if (!record) return
+
+    if (isPlaylistRecord) {
+      if (!isHousePlaying || playlistIndex !== currentIndex) playIndex(playlistIndex)
+    } else if (record.id !== source.id) {
+      loadSource({ id: record.id, title: record.title, audio: record.audio })
+    }
+    // 只在换了唱片时触发
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isReady, playlistIndex])
+  }, [record?.id])
 
-  // 歌单自己播到了另一首（播完自动切，或按了上一首、下一首）：把架上对应的那张换到转盘上，原来那张回封套
+  // 转盘跟着播放器走：歌单播到了另一首（播完自动切、按了上一首下一首、在别的页面听了一路才回来），
+  // 把架上对应的那张换到转盘上，原来那张回封套
   useEffect(() => {
-    if (!isHousePlaying || currentIndex == null) return
+    if (!isArmed || (isHousePlaying && currentIndex == null)) return
 
-    const playing = records?.find((item) => item.audio?.playlistIndex === currentIndex) ?? null
+    const playing =
+      records?.find((item) => (isHousePlaying ? item.audio?.playlistIndex === currentIndex : item.id === source.id)) ??
+      null
 
     if (playing?.id !== record?.id) placeRecord(playing)
-    // 只跟随曲目位置的变化
+    // 只跟随曲目位置和音源的变化
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex])
-
-  // 新的播放实例接管后，把旋钮当前的音量交给它
-  useEffect(() => {
-    if (isReady) setVolume(volume)
-  }, [isReady, volume, setVolume])
-
-  const handlePlay = () => (isReady ? toggle() : setHasPressedPlay(true))
+  }, [currentIndex, source])
 
   const handleEject = () => {
-    setHasPressedPlay(false)
+    stop()
     placeRecord(null)
-  }
-
-  const handleKnobPointerDown = (event) => {
-    event.currentTarget.setPointerCapture(event.pointerId)
-    knobDragRef.current = { x: event.clientX, y: event.clientY, volume }
   }
 
   const handleKnobPointerMove = (event) => {
@@ -155,7 +128,7 @@ export function Turntable() {
     // 往右或往上拖都是调大
     const travel = event.clientX - start.x + (start.y - event.clientY)
 
-    setVolumeLevel(clampVolume(start.volume + travel / VOLUME_DRAG_PIXELS))
+    setVolume(clampVolume(start.volume + travel / VOLUME_DRAG_PIXELS))
   }
 
   const handleKnobKeyDown = (event) => {
@@ -164,31 +137,16 @@ export function Turntable() {
     if (!step) return
 
     event.preventDefault()
-    setVolumeLevel((value) => clampVolume(value + step * VOLUME_KEY_STEP))
+    setVolume(clampVolume(volume + step * VOLUME_KEY_STEP))
+  }
+
+  const handleKnobPointerDown = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId)
+    knobDragRef.current = { x: event.clientX, y: event.clientY, volume }
   }
 
   return (
     <div className={styles.deck} data-playing={isPlaying || undefined} data-wanting={isRecordHeld || undefined}>
-      {isArmed ? (
-        <Script
-          src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"
-          strategy="afterInteractive"
-          onReady={() => setIsAPlayerReady(true)}
-        />
-      ) : null}
-      {isArmed && isAPlayerReady ? (
-        <Script
-          src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"
-          strategy="afterInteractive"
-          onReady={() => setIsMetingReady(true)}
-        />
-      ) : null}
-      {isArmed && isMetingReady ? (
-        <div ref={containerRef} className="pointer-events-none fixed -left-[9999px] opacity-0">
-          <meting-js key={current.id} {...current.audio} preload="none" />
-        </div>
-      ) : null}
-
       <div className={styles.unit} role="group" aria-label="Turntable">
         {/* 机身和唱臂是从设计稿里导出的原图，画布四周比机身多留 5% 给投影 */}
         <img className={styles.body} src="/turntable/body.webp" alt="" width={880} height={880} draggable={false} />
@@ -200,7 +158,7 @@ export function Turntable() {
           ref={platterRef}
           type="button"
           className={styles.record}
-          onClick={handlePlay}
+          onClick={togglePlay}
           disabled={isArmed && !isReady}
           aria-label={isPlaying ? 'Pause' : 'Play'}
         >
@@ -240,9 +198,7 @@ export function Turntable() {
 
       <div className={styles.panel}>
         <div className="flex min-w-0 flex-col gap-1" aria-live="polite">
-          <span className="text-title-3-semibold text-text-primary truncate">
-            {currentTrack?.name ?? current.title}
-          </span>
+          <span className="text-title-3-semibold text-text-primary truncate">{currentTrack?.name ?? source.title}</span>
           <span className="text-body-2-regular text-text-secondary truncate">
             {statusText({ isArmed, isReady, isPlaying, isSkipping, isRecordHeld })}
             {currentTrack?.artist ? ` · ${currentTrack.artist}` : ''}
@@ -253,7 +209,7 @@ export function Turntable() {
           <IconButton
             icon={isPlaying ? PauseIcon : PlayIcon}
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            onClick={handlePlay}
+            onClick={togglePlay}
             disabled={isArmed && !isReady}
           />
           <IconButton icon={SkipForwardIcon} size="small" aria-label="Next track" onClick={next} disabled={!isReady} />
@@ -261,6 +217,7 @@ export function Turntable() {
             <IconButton
               icon={EjectIcon}
               size="small"
+              className="[&_svg]:rotate-180"
               aria-label={`Put ${record.title} back in its sleeve`}
               onClick={handleEject}
             />

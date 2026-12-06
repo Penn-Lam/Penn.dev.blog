@@ -3,10 +3,10 @@ import { expect, test } from 'bun:test'
 import { nextScene, parseScene } from './scene-store'
 import { playFlipSound } from './scene-window'
 
-test('cycles default → sunny → dawn → default', () => {
+test('cycles default → sunny → dusk → default', () => {
   expect(nextScene('default')).toBe('sunny')
-  expect(nextScene('sunny')).toBe('dawn')
-  expect(nextScene('dawn')).toBe('default')
+  expect(nextScene('sunny')).toBe('dusk')
+  expect(nextScene('dusk')).toBe('default')
 })
 
 test('falls back to the legacy sunny-mode flag only when no scene is stored', () => {
@@ -14,7 +14,7 @@ test('falls back to the legacy sunny-mode flag only when no scene is stored', ()
   expect(parseScene(null, 'true')).toBe('sunny')
   expect(parseScene(null, 'false')).toBe('default')
   expect(parseScene('default', 'true')).toBe('default')
-  expect(parseScene('dawn', 'true')).toBe('dawn')
+  expect(parseScene('dusk', 'true')).toBe('dusk')
   expect(parseScene('not-a-scene', null)).toBe('default')
 })
 

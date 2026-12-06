@@ -56,7 +56,7 @@ export default async function Home() {
               <br />
               Bridging GenAI × personal computing — let's connect and shape the future together.
             </p>
-            <SceneWindow className="shrink-0" />
+            <SceneWindow className="shrink-0 self-center md:self-auto" />
           </div>
           <div className="sr-only">
             {HOME_CONTENT.introduction.map((paragraph) => (

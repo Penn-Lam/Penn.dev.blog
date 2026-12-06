@@ -1,13 +1,13 @@
 /**
  * [INPUT]: 覆盖 styles/theme.css 的语义 token
- * [OUTPUT]: Dawn 场景的整页样式，选择器全部挂在 html[data-scene='dawn'] 下
- * [POS]: 场景 Dawn 的主题。属性由 components/scene/dawn-mode.js 写入，全站生效。
+ * [OUTPUT]: Dusk 场景的整页样式，选择器全部挂在 html[data-scene='dusk'] 下
+ * [POS]: 场景 Dusk 的主题。属性由 components/scene/dusk-mode.js 写入，全站生效。
  *        两条纵向色带各 34 个色标，取自参考画面的左右两列；数值由脚本生成，不手改单个色标。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
 /* 整页天空：左侧色带作底 */
-html[data-scene='dawn'] {
+html[data-scene='dusk'] {
   background: linear-gradient(
       180deg,
       #5a7aac 0%,
@@ -50,7 +50,7 @@ html[data-scene='dawn'] {
 }
 
 /* 右侧色带，用横向蒙版从左到右淡入，和底色插值出楔形晚霞 */
-html[data-scene='dawn']::before {
+html[data-scene='dusk']::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -98,7 +98,7 @@ html[data-scene='dawn']::before {
 }
 
 /* 颗粒和很淡的横向云纹 */
-html[data-scene='dawn'] body::before {
+html[data-scene='dusk'] body::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -114,13 +114,13 @@ html[data-scene='dawn'] body::before {
 }
 
 /* 页面各层底色让出天空 */
-html[data-scene='dawn'] body,
-html[data-scene='dawn'] main {
+html[data-scene='dusk'] body,
+html[data-scene='dusk'] main {
   background: transparent !important;
 }
 
 /* 视口底部内容渐隐模糊 */
-html[data-scene='dawn'] body::after {
+html[data-scene='dusk'] body::after {
   content: '';
   position: fixed;
   left: 0;
@@ -136,7 +136,7 @@ html[data-scene='dawn'] body::after {
 }
 
 /* 语义 token：文字 100% / 80% / 60% 白，表面和分隔线用低透明度白 */
-html[data-scene='dawn'] {
+html[data-scene='dusk'] {
   --color-background-full: transparent;
   --color-text-primary: #fff;
   --color-text-secondary: #fffc;
@@ -163,32 +163,32 @@ html[data-scene='dawn'] {
 }
 
 /* 标题不走 text-primary 的地方统一成白 */
-html[data-scene='dawn'] h1,
-html[data-scene='dawn'] h2,
-html[data-scene='dawn'] h3 {
+html[data-scene='dusk'] h1,
+html[data-scene='dusk'] h2,
+html[data-scene='dusk'] h3 {
   color: #fff !important;
 }
 
 /* 侧栏去掉卡片底、边框和阴影 */
-html[data-scene='dawn'] aside {
+html[data-scene='dusk'] aside {
   box-shadow: none !important;
   border-color: transparent !important;
   background: transparent !important;
 }
 
-html[data-scene='dawn'] aside a {
+html[data-scene='dusk'] aside a {
   box-shadow: none !important;
   border-color: transparent !important;
 }
 
 /* 侧栏未选中的项用 60% 白 */
-html[data-scene='dawn'] aside a:not([class*='from-accent-500']),
-html[data-scene='dawn'] aside a:not([class*='from-accent-500']) * {
+html[data-scene='dusk'] aside a:not([class*='from-accent-500']),
+html[data-scene='dusk'] aside a:not([class*='from-accent-500']) * {
   color: #fff9 !important;
 }
 
 /* 白色实物表面（Friends 的工牌）不随场景变色：标了 data-surface='paper' 的区域里，文字 token 回到浅色主题的值 */
-html[data-scene='dawn'] [data-surface='paper'] {
+html[data-scene='dusk'] [data-surface='paper'] {
   --color-text-primary: var(--color-neutral-950);
   --color-text-secondary: var(--color-neutral-500);
   --color-text-tertiary: var(--color-neutral-400);

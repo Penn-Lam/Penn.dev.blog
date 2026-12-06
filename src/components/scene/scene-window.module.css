@@ -2,7 +2,7 @@
  * [INPUT]: 无（云海图由 scene-window.js 的 SVG 引用）
  * [OUTPUT]: scene-window.js 用的全部类名
  * [POS]: 舷窗的颜色、光影和全屏暗场。形状不在这里，在 scene-window-shapes.js。
- *        材质颜色是塑料、玻璃和阴影的固有色，不随主题 token 变，所以写字面值；浅色与 Dawn 两套调色板挂在 .window 上。
+ *        材质颜色是塑料、玻璃和阴影的固有色，不随主题 token 变，所以写字面值；浅色与 Dusk 两套调色板挂在 .window 上。
  *        光照约定：窗玻璃是光源。外壳背光发灰，台阶受光发白；右侧一束斜光，左下角有一条斜向明暗交界线。
  *        --p 是遮光板位置（0 全开，1 全关），由 JS 逐帧写入。
  *        .dim 是挂在 body 上的全屏暗场：以舷窗为圆心的径向渐变，圆心、半径和各色标不透明度由 JS 逐帧写入。
@@ -26,7 +26,7 @@
   --line: rgb(84 72 62 / 0.52);
   --rim: rgb(255 255 255 / 0.92);
   --cast: rgb(84 70 58);
-  --dawn: 0;
+  --dusk: 0;
   --sheen: 1;
   position: relative;
   display: block;
@@ -39,13 +39,26 @@
   border-radius: 34px 34px 46px 46px / 36px 36px 40px 40px;
   background: none;
   cursor: grab;
-  touch-action: none;
+
+  /* 手指落在窗身上时页面照常上下滚动；只有落在遮光板把手区（.grip）才是拉板 */
+  touch-action: manipulation;
   user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Dawn：同一块塑料放在拂晓的机舱里。外壳是冷调的灰紫，台阶被窗外的霞光照成暖白，和整页的蓝紫天空拉开明度 */
-.window[data-scene='dawn'] {
+/* 遮光板把手区：盖住窗的上半截，手指从这里往下拖才拉动遮光板。
+   touch-action 在手指落下的那一刻按落点元素决定，所以要单独一个元素，不能写在整扇窗上（那样窗会挡住页面滚动）。
+   比看得见的遮光板大一圈，凑够手指的落点 */
+.grip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44%;
+  touch-action: none;
+}
+
+/* Dusk：同一块塑料放在拂晓的机舱里。外壳是冷调的灰紫，台阶被窗外的霞光照成暖白，和整页的蓝紫天空拉开明度 */
+.window[data-scene='dusk'] {
   --body-lo: #8d86ab;
   --body: #aca5c4;
   --body-hi: #c9c2da;
@@ -59,7 +72,7 @@
   --line: rgb(40 32 78 / 0.55);
   --rim: rgb(255 244 236 / 0.9);
   --cast: rgb(18 12 48);
-  --dawn: 1;
+  --dusk: 1;
 
   /* 深色天空上同样的反光会显得刺眼，压到四成 */
   --sheen: 0.4;
@@ -209,8 +222,8 @@
   stroke-width: 6;
 }
 
-.skyDawn {
-  opacity: var(--dawn);
+.skyDusk {
+  opacity: var(--dusk);
 }
 
 /* 玻璃内沿一圈暗边 */
@@ -268,8 +281,15 @@
   stroke-width: 0.9;
 }
 
-/* 悬停时遮光板往下探一点，提示可以拉 */
-.window:hover .shade {
+/* 悬停时遮光板往下探一点，提示可以拉。只给有悬停能力的设备：触屏点过之后 :hover 会粘住不放 */
+@media (hover: hover) {
+  .window:hover .shade {
+    transform: translateY(calc(3.5px + var(--p) * 120.5px));
+  }
+}
+
+/* 触屏没有悬停，按住的那一下给同样的提示 */
+.window:active .shade {
   transform: translateY(calc(3.5px + var(--p) * 120.5px));
 }
 
