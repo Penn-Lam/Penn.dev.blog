@@ -7,7 +7,6 @@
 desk-computer/: 第三方组件，Pin UI 的 Desk Computer（MIT），原样引入，见下。
 desk-stage.module.css: 桌面电脑的摆放方式：去掉第三方样式的底色和余量，让画面铺满所在的宽栏。第三方文件本身不改。
 hardware-list.js: 设备清单，每行图标、名称、用途、规格；设备类别到图标的映射在这里。
-easter-egg.js: 客户端组件，输入 "work hard" 触发全屏字符雨，右下角常驻一条提示。
 index.js: 出口。
 desk-setup-image.js: 客户端组件，Cloudinary 上的旧桌面照片。当前未挂载（照片是换设备前拍的）。
 now-tag.js / project-card.js / timeline.js: 当前项目、项目卡片、工作日志。当前未挂载，对应数据在 `src/data/workspace/` 的 now.json、projects.json、log.json。

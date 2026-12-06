@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 @/components/workspace/desk-computer/desk-computer 的 DeskComputer 与 desk-stage.module.css；依赖 @/components/workspace 的 HardwareList、EasterEgg；依赖 @/data/workspace/hardware.json；依赖 @/lib/contentful 的 getPageSeo
+ * [INPUT]: 依赖 @/components/workspace/desk-computer/desk-computer 的 DeskComputer 与 desk-stage.module.css；依赖 @/components/workspace 的 HardwareList；依赖 @/data/workspace/hardware.json；依赖 @/lib/contentful 的 getPageSeo
  * [OUTPUT]: 默认导出 Workspace 页面、generateMetadata
  * [POS]: /workspace 路由。结构是标题、可交互的桌面电脑主视觉、设备清单三段。桌面电脑不加边框，宽度超出正文栏（见 desk-stage.module.css）。设备数据只在 hardware.json 维护。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -9,7 +9,6 @@ import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
 import DeskComputer from '@/components/workspace/desk-computer/desk-computer'
 import deskStyles from '@/components/workspace/desk-stage.module.css'
-import { EasterEgg } from '@/components/workspace/easter-egg'
 import { HardwareList } from '@/components/workspace/hardware-list'
 import hardwareData from '@/data/workspace/hardware.json'
 import { getPageSeo } from '@/lib/contentful'
@@ -42,8 +41,6 @@ export default async function Workspace() {
           </section>
         </div>
       </div>
-
-      <EasterEgg trigger="work hard" />
     </ScrollArea>
   )
 }
