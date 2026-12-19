@@ -64,7 +64,8 @@ export async function POST(req) {
       {
         Name: name,
         URL: { link: url, text: url },
-        Avatar: avatar ? { link: avatar, text: avatar } : '',
+        // Lark URL fields reject '', so omit Avatar when it is empty
+        ...(avatar && { Avatar: { link: avatar, text: avatar } }),
         GitHub: github || '',
         Signature: signature || '',
         Email: email || '',
