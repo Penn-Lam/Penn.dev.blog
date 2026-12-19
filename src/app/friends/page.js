@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 @/data/friends.json 的友链数据，@/components/friend-card、@/components/submit-friend/dialog
+ * [INPUT]: 依赖 @/data/friends.json 的友链数据，@/components/friend-card、@/components/submit-friend/dialog 与 drawer（lg 以下用抽屉）
  * [OUTPUT]: 对外提供 FriendsPage 页面组件和 generateMetadata 元数据
  * [POS]: app/friends/ 的页面入口，友链展示页面
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -10,6 +10,7 @@ import { FriendCard } from '@/components/friend-card'
 import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
 import { SubmitFriendDialog } from '@/components/submit-friend/dialog'
+import { SubmitFriendDrawer } from '@/components/submit-friend/drawer'
 import friendsData from '@/data/friends.json'
 import { getPageSeo } from '@/lib/contentful'
 
@@ -21,7 +22,12 @@ export default function FriendsPage() {
         <div className="content">
           <div className="mb-6 flex items-center justify-between">
             <PageTitle title="Friends" className="mb-0" />
-            <SubmitFriendDialog />
+            <div className="lg:hidden">
+              <SubmitFriendDrawer />
+            </div>
+            <div className="hidden lg:block">
+              <SubmitFriendDialog />
+            </div>
           </div>
           <p className="text-text-secondary mb-10 leading-relaxed">
             Write code and tinker with fun things in our own corners — then meet here.

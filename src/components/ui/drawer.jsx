@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * [INPUT]: 依赖 vaul 的 Drawer 组件
- * [OUTPUT]: 对外提供 Drawer 组件，带平滑滑入动画
+ * [OUTPUT]: 对外提供 Drawer 组件，带平滑滑入动画；DrawerBody 供表单抽屉在键盘弹出时滚动
  * [POS]: components/ui 的底部抽屉组件
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -69,6 +69,27 @@ const DrawerContent = memo(({ className, children, ...props }) => {
 
 DrawerContent.displayName = 'DrawerContent'
 
+// Scroll the focused input into view once the keyboard has resized the viewport (and vaul has resized the drawer)
+function revealFocusedInput(event) {
+  const input = event.target
+  if (!(input instanceof HTMLInputElement)) return
+
+  const reveal = () => input.scrollIntoView({ block: 'nearest' })
+  window.visualViewport?.addEventListener('resize', reveal, { once: true })
+  requestAnimationFrame(reveal)
+}
+
+// Scrollable body for drawers with forms: vaul shrinks the drawer above the keyboard, so the content must scroll
+function DrawerBody({ className, ...props }) {
+  return (
+    <div
+      className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain', className)}
+      onFocus={revealFocusedInput}
+      {...props}
+    />
+  )
+}
+
 function DrawerHeader({ className, ...props }) {
   return <div className={cn('grid gap-1.5 p-4 text-center sm:text-left', className)} {...props} />
 }
@@ -91,6 +112,7 @@ DrawerDescription.displayName = 'DrawerDescription'
 
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
