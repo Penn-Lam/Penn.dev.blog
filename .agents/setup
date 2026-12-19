@@ -63,16 +63,10 @@ install_vercel_cli() {
   "$HOME/.bun/bin/bun" add --global "vercel@${required_vercel_version}"
 }
 
-prepare_environment() {
-  cd "$repo_root"
-  [[ -f .env.local ]] || cp -- .env.example .env.local
-}
-
 run_step "Checking system dependencies" install_system_dependencies
 run_step "Installing Bun ${required_bun_version}" install_bun
 run_step "Configuring Bun for login shells" configure_bun_path
 run_step "Installing project dependencies" install_dependencies
 run_step "Installing Vercel CLI ${required_vercel_version}" install_vercel_cli
-run_step "Preparing local environment template" prepare_environment
 
 printf '\nOrb setup complete.\n'
