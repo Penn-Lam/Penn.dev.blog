@@ -146,7 +146,7 @@ export function QuickPostButton() {
 
   if (!isOpen) {
     return (
-      <Button size="small" leadingIcon={PlusSignIcon} onClick={() => setIsOpen(true)}>
+      <Button size="small" leadingIcon={PlusSignIcon} className="shrink-0" onClick={() => setIsOpen(true)}>
         New Musing
       </Button>
     )

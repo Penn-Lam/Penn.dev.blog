@@ -52,7 +52,7 @@ export default async function MusingsPage({ searchParams }) {
         <div className="content-wrapper">
           <div className="content">
             <PageTitle title="Musings" className="lg:hidden" />
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-8 flex items-center justify-between gap-4">
               <div>
                 <p className="text-text-secondary">Thoughts and reflections, powered by GitHub Issues</p>
                 <p className="text-caption-1-regular text-text-tertiary mt-1">
@@ -85,7 +85,7 @@ export default async function MusingsPage({ searchParams }) {
       <div className="content-wrapper">
         <div className="content">
           <PageTitle title="Musings" className="lg:hidden" />
-          <div className="mb-8 flex items-center justify-between">
+          <div className="mb-8 flex items-center justify-between gap-4">
             <div>
               <p className="text-text-secondary">Thoughts and reflections, powered by GitHub Issues</p>
               <p className="text-caption-1-regular text-text-tertiary mt-1">
