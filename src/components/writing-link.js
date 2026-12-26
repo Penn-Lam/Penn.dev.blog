@@ -1,11 +1,12 @@
 import { domAnimation, LazyMotion, m } from 'framer-motion'
 import Link from 'next/link'
 
-import { cn, getDateTimeFormat, viewCountFormatter } from '@/lib/utils'
+import { shortDateFormatter, viewCountFormatter } from '@/lib/utils'
+import { cx } from '@/utils/cx'
 
 export const WritingLink = ({ post, viewCount, isMobile, isActive, isLoading }) => {
   const date = post.date || post.sys.firstPublishedAt
-  const formattedDate = getDateTimeFormat(date)
+  const formattedDate = shortDateFormatter.format(new Date(date))
   const formattedViewCount = viewCount ? viewCountFormatter.format(viewCount) : null
 
   return (
@@ -13,7 +14,7 @@ export const WritingLink = ({ post, viewCount, isMobile, isActive, isLoading }) 
       <Link
         key={post.slug}
         href={`/writing/${post.slug}`}
-        className={cn(
+        className={cx(
           'flex flex-col gap-1 p-2 transition-colors duration-300',
           !isMobile && 'rounded-2lg',
           !isMobile && isActive
@@ -23,13 +24,18 @@ export const WritingLink = ({ post, viewCount, isMobile, isActive, isLoading }) 
         )}
       >
         <span className="text-body-medium text-balance">{post.title}</span>
-        <span className={cn('transition-colors duration-300', isActive ? 'text-white/80' : 'text-text-secondary')}>
-          <time dateTime={date}>{formattedDate}</time>{' '}
+        <span
+          className={cx(
+            'text-caption-1-regular flex items-baseline justify-between gap-3 tabular-nums transition-colors duration-300',
+            isActive ? 'text-white/80' : 'text-text-secondary'
+          )}
+        >
+          <time dateTime={date}>{formattedDate}</time>
           <span>
             {isLoading ? (
               <m.span
                 key={`${post.slug}-views-loading`}
-                className="text-text-tertiary animate-pulse"
+                className="animate-pulse"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -44,9 +50,8 @@ export const WritingLink = ({ post, viewCount, isMobile, isActive, isLoading }) 
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="tabular-nums"
               >
-                &middot; {formattedViewCount} {formattedViewCount === 1 ? 'view' : 'views'}
+                {formattedViewCount} {viewCount === 1 ? 'view' : 'views'}
               </m.span>
             ) : (
               <m.span key={`${post.slug}-views-empty`} />
