@@ -1,201 +1,63 @@
-# 我的 onur.dev 分支
+<p align="center">
+  <a href="https://pennlam.com">
+    <img src="./docs/tech-stack.webp" width="480" alt="pennlam.com · 十二张厚薄不同的 CD 展示博客技术栈" />
+  </a>
+</p>
 
-[**English**](./README.md) | **简体中文**
+[English](./README.md) | **简体中文**
 
-这个项目是 [onur.dev](https://github.com/onurschu/onur.dev) 的分支，已适配个人使用并部署在 Vercel 上。
+这是 Penn Lam 的个人网站，用来发布文章、碎碎念、书签和视觉作品。项目基于
+[onur.dev](https://github.com/onurschu/onur.dev) 改造，使用 Next.js 16 App Router、React 19、Tailwind CSS
+4 和 BoardUI，部署在 Vercel 上。
 
-## 🚀 最新更新
+[订阅文章](https://pennlam.com/writing.xml) · [订阅书签](https://pennlam.com/bookmarks.xml) ·
+[Markdown 索引](https://pennlam.com/llms.txt)
 
-### 2025年6月
-- ✅ **添加 Vercel Analytics 集成**：内置网站分析，零配置即用
-- 🔧 **修复环境变量配置**：解决碎碎念生产部署问题
-- 📊 **改进数据同步**：增强 ISR 缓存管理
+## 本地开发
 
-## 📖 文档
+按 [package.json](./package.json) 的要求准备 Node.js 24 或更高版本和 Bun 1.3.8。在仓库根目录运行 `bun install`
+安装依赖。
 
-### 🚨 [**Contentful 完整使用指南**](./docs/CONTENTFUL_GUIDE.md) 🚨
+本地开发需要访问 Infisical 欧洲区 `penn-blog` 项目的 `dev` 环境。在 `ovh-dev` 上，按 [AGENTS.md](./AGENTS.md) 的说明配置
+`.env.local`。文件里只放读取机器身份的命令，不写明文凭据，也不提交到 Git。
 
-**必读文档**：这个综合指南涵盖了在此项目中使用 Contentful 的所有必要知识，包括：
+先检查脱敏后的配置，再启动 Next.js：
 
-- 内容模型设置和字段配置
-- 博客写作工作流程和最佳实践
-- Webhook 自动化部署
-- 多层缓存机制
-- SEO 优化策略
-- 常见问题故障排除
-
-**在设置 Contentful 空间之前请先阅读此文档。**
-
-### 🎨 [**Visual Explorer 模块**](./docs/VISUAL_EXPLORER_README.md) 🎨
-
-**可视内容展示**：Visual Explorer 模块的完整指南，包含：
-
-- 受 Sora 启发的瀑布流布局与 Cloudinary 集成
-- 自动图片优化和视频缩略图生成
-- EXIF 元数据提取和显示
-- 完整的设置和部署说明
-- 实时媒体管理和响应式设计
-
-**完全部署的生产就绪可视化作品集系统。**
-
-### 💭 [**碎碎念系统**](./docs/MUSINGS_README.md) 💭
-
-**GitHub Issues 作为 CMS**：一个创新的微博平台，使用 GitHub Issues 作为后端：
-
-- 使用 GitHub Issues 的无服务器内容管理
-- Next.js ISR 配合 24 小时缓存重新验证
-- 基于标签的过滤和现代卡片设计
-- 验证码认证系统
-- 完整的技术文档和设置指南
-
-**轻量级、可扩展的个人思考和反思解决方案。**
-
-## 重要说明
-
-### Contentful 设置
-
-你需要创建自己的 Contentful 空间并定义必要的内容模型和字段。这个项目依赖特定的 Contentful 结构，所以请确保你的设置符合 [Contentful 使用指南](./docs/CONTENTFUL_GUIDE.md) 中概述的要求。
-
-### 环境变量
-
-全部变量在 [`.env.schema`](./.env.schema) 中声明（名称、类型、是否敏感）。值存放在 Infisical 欧洲区的 `penn-blog` 项目：
-
-- **本地开发**：在 `.env.local`（不进 Git，写法见 `AGENTS.md`）放 Infisical 机器身份。`bun dev` 经 varlock 从 Infisical 的 `dev` 环境取值。用 `bunx varlock load --agent` 查看打码后的配置。
-- **Vercel**：Infisical Secret Sync 把 `prod` 环境写进 Vercel 项目。改值在 Infisical 改，然后重新部署。不要在 Vercel 后台改变量。
-
-**Twitter/社交媒体分享重要提示**：确保将 `NEXT_PUBLIC_SITE_URL` 设置为你的实际部署域名（例如，`https://yourdomain.vercel.app`），以便 Open Graph 图片在社交平台上正常工作。
-
-#### Visual Explorer 的 Cloudinary 设置
-
-Visual Explorer 模块需要 Cloudinary 进行媒体存储和优化。设置步骤：
-
-1. **创建 Cloudinary 账户**：在 [cloudinary.com](https://cloudinary.com) 注册
-2. **获取凭据**：在 Cloudinary 仪表板中找到
-   - **Cloud Name**：在仪表板 URL 和设置中找到
-   - **API Key**：你的唯一 API 标识符
-   - **API Secret**：你的秘密认证密钥
-3. **创建 Visual 文件夹**：在 Cloudinary 中创建名为 `visual` 的文件夹用于媒体文件
-4. **上传内容**：将图片/视频拖放到 `visual` 文件夹中
-5. **添加元数据**：使用 Cloudinary 的上下文字段添加标题、描述和其他元数据
-
-Visual Explorer 将自动显示 `visual` 文件夹中的所有媒体，并提供优化的传输和响应式尺寸。
-
-## 碎碎念系统设置
-
-碎碎念系统允许你直接从博客发布简短的想法和笔记到 GitHub 仓库，它们作为 Issues 存储并在你的网站上显示。**完整的技术文档请参见 [碎碎念文档](./docs/MUSINGS_README.md)**。
-
-### 前置要求
-
-- 一个用于存储碎碎念的公共 GitHub 仓库（例如，`foreveryh/git-thoughts`）
-- 具有 `public_repo` 权限的 GitHub Personal Access Token
-- 在你的想法仓库中的 GitHub Action，用于生成 `public/issues.json`
-
-### 步骤 1：GitHub 仓库设置
-
-1. **创建 GitHub 仓库**：
-   - 创建一个新的公共仓库（例如，`git-thoughts`）
-   - 这将作为 GitHub Issues 存储你的碎碎念
-
-2. **设置 GitHub Action**：
-   - 在你的想法仓库中创建 `.github/workflows/update-issues.yml`
-   - 配置它在创建/更新 issues 时生成 `public/issues.json`
-   - JSON 应该可以在以下地址访问：`https://raw.githubusercontent.com/username/git-thoughts/main/public/issues.json`
-
-### 步骤 2：GitHub Personal Access Token
-
-1. **生成令牌**：
-   - 前往 GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
-   - 点击 "Generate new token"
-   - 选择范围：`public_repo`
-   - 复制生成的令牌
-
-### 步骤 3：配置环境变量
-
-将这些添加到你的 `.env` 文件中：
-
-```bash
-# 必须包含在帖子中进行验证的秘密代码
-MUSING_CODE=your_secret_validation_code
-
-# 具有 public_repo 权限的 GitHub Personal Access Token
-GITHUB_PAT=ghp_your_github_personal_access_token
+```sh
+bunx varlock load --agent
+bun dev
 ```
 
-### 步骤 4：使用方法
+打开终端里 Portless 为 `pennlam` 输出的地址。如果配置校验失败，先检查机器身份和 [`.env.schema`](./.env.schema)
+中的必填项。
 
-1. **查看碎碎念**：在你的网站上导航到 `/musings`
-2. **发布**：点击 "New Musing" 打开快速发布对话框
-3. **内容**：写下你的想法并包含秘密验证码
-4. **发布**：内容将作为 GitHub Issue 发布并出现在你的网站上
+## 在哪里更新内容
 
-### 功能特性
+| 页面                   | 内容来源                                                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/writing`、`/journey` | 在 [Contentful](./docs/CONTENTFUL_GUIDE.md) 编辑文章和历程记录。                                                                                                            |
+| `/musings`             | 通过 [GitHub Issues](./docs/MUSINGS_README.md) 发布碎碎念。页面读取 `Penn-Lam/git-thoughts` 仓库的 `public/issues.json`。                                                   |
+| `/bookmarks`           | 在 [constants.js](./src/lib/constants.js) 中用 `COLLECTION_IDS` 选择 Raindrop.io 收藏夹。页面也展示[本地陈列](./src/lib/local-shelves.js)，书签订阅源只收录 Raindrop 条目。 |
+| `/visual`              | 将图片和视频上传到 [Cloudinary](./docs/VISUAL_EXPLORER_README.md) 的 `visual` 文件夹。                                                                                      |
+| `/workspace`           | 在 [hardware.json](./src/data/workspace/hardware.json) 更新设备清单。                                                                                                       |
+| `/friends`             | 在 [friends.json](./src/data/friends.json) 维护友链。                                                                                                                       |
 
-- **ISR 缓存**：页面静态生成并每 24 小时重新验证一次
-- **标签过滤**：按标签过滤碎碎念（Daily、Idea、Work、Life 等）
-- **Markdown 支持**：完整的 markdown 渲染，支持换行和格式化
-- **安全性**：秘密代码验证防止未授权发布
-- **现代 UI**：优雅的卡片设计，带有渐变悬停效果
-- **移动友好**：响应式设计适用于所有设备
-- **智能标题**：从内容自动生成标题，智能截断
+如果新发的碎碎念没有显示，先确认 `public/issues.json` 里是否有这条 Issue。[发布接口](./src/app/api/musings/route.js)
+通过 `GITHUB_REPO` 选择目标仓库，[展示页面](./src/app/musings/page.js)
+则从固定地址读取数据。只改发布仓库不会切换页面的数据源。JSON 缓存满 24 小时后，下一次请求会触发 Next.js 重新验证。
 
-### 数据同步
+## 检查与生产预览
 
-- GitHub 仓库每天法国时间凌晨 2 点更新
-- 网站数据通过 ISR 每天法国时间凌晨 3 点更新
-- 通过发布新的碎碎念可以手动重新验证
+| 命令               | 用途                         |
+| ------------------ | ---------------------------- |
+| `bun test src/lib` | 运行 `src/lib` 下的测试。    |
+| `bun run lint`     | 运行 ESLint 和 Oxlint。      |
+| `bun run build`    | 构建生产版本。               |
+| `bun run start`    | 在本地启动最近一次生产构建。 |
 
-## 碎碎念 ISR 缓存问题解决方案
+## 部署到 Vercel
 
-如果你发布了新的 GitHub Issues 但博客没有显示最新内容，这是由于 Next.js ISR 缓存机制导致的。
+新增变量时，先在 [`.env.schema`](./.env.schema) 声明，再到 Infisical 的 `dev` 和 `prod` 环境分别录入值。Secret Sync 会把
+`prod` 同步到 Vercel。等同步完成后重新部署，配置才会生效。不要在 Vercel 后台直接修改变量。
 
-### 解决方法：
-
-1. **使用重新验证脚本**（推荐）：
-   ```bash
-   # 重新验证生产环境
-   ./scripts/revalidate-musings.sh
-   
-   # 重新验证本地开发环境
-   ./scripts/revalidate-musings.sh "http://localhost:3000"
-   ```
-
-2. **手动 API 调用**：
-   ```bash
-   # POST 请求到重新验证端点
-   curl -X POST "https://pennlam.com/api/revalidate?path=/musings"
-   ```
-
-3. **等待自动更新**：
-   - ISR 缓存会在 24 小时后自动过期
-   - 第一个访问者会触发页面重新生成
-
-## Raindrop.io 设置（书签功能）
-
-此项目包含一个与 [Raindrop.io](https://raindrop.io) 集成的书签功能，用于显示你保存的书签。按照以下步骤正确设置集成：
-
-### 前置要求
-
-- 一个 Raindrop.io 账户（免费账户即可）
-- 在你的 Raindrop.io 账户中创建一些书签收藏
-
-### 步骤 1：创建 Raindrop.io 应用程序
-
-1. **登录 Raindrop.io**：
-   - 前往 [https://raindrop.io](https://raindrop.io)
-   - 登录你的账户
-
-2. **访问开发者设置**：
-   - 点击右上角的个人资料头像
-   - 选择 "Settings"
-   - 在左侧边栏中，找到并点击 "Integrations"
-   - 点击 "For developers"
-
-## 分析与监控
-
-### Vercel Analytics
-
-内置网站分析，零配置即用。部署后在 Vercel Dashboard → Analytics 标签查看数据统计。
-
-## 原始 README
-
-有关原始项目的更多信息，请参考原始的 [onur.dev 仓库](https://github.com/onurschu/onur.dev)。 
+如需复用网站代码，请先阅读原作者的[使用说明](./LICENSE.txt)。

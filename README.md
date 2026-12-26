@@ -1,286 +1,66 @@
-# My Fork of onur.dev
+<p align="center">
+  <a href="https://pennlam.com">
+    <img src="./docs/tech-stack.webp" width="480" alt="pennlam.com · Twelve CD spines featuring the site's tech stack" />
+  </a>
+</p>
 
-**English** | [**简体中文**](./README_ZH.md)
+**English** | [简体中文](./README_ZH.md)
 
-This project is a fork of [onur.dev](https://github.com/onurschu/onur.dev), adapted for personal use and deployment on
-Vercel.
+Penn Lam’s personal site for essays, short notes, bookmarks and visual work. It started as a fork of
+[onur.dev](https://github.com/onurschu/onur.dev) and runs on Vercel with Next.js 16 App Router, React 19, Tailwind CSS 4
+and BoardUI.
 
-## 🚀 Recent Updates
+[Writing feed](https://pennlam.com/writing.xml) · [Bookmarks feed](https://pennlam.com/bookmarks.xml) ·
+[Markdown index](https://pennlam.com/llms.txt)
 
-### June 2025
-- ✅ **Implemented Global Error Boundary**: Added a project-wide error boundary to gracefully handle rendering errors and improve application stability.
-- ✅ **Added Vercel Analytics Integration**: Built-in website analytics with zero configuration
-- 🔧 **Fixed Environment Variable Configuration**: Resolved Musings production deployment issues
-- 📊 **Improved Data Synchronization**: Enhanced ISR cache management
+## Run locally
 
-## 📖 Documentation
+Use Node.js 24 or later and Bun 1.3.8, as specified in [package.json](./package.json). From the repository root, install
+dependencies with `bun install`.
 
-### 🚨 [**Contentful Complete Usage Guide**](./docs/CONTENTFUL_GUIDE.md) 🚨
+Local development requires access to the `dev` environment of `penn-blog` in Infisical EU. On `ovh-dev`, follow
+[AGENTS.md](./AGENTS.md) to configure `.env.local` with commands that read the machine identity. Keep plaintext
+credentials out of the file and leave it untracked.
 
-**Essential reading**: This comprehensive guide covers everything you need to know about using Contentful with this
-project, including:
+Check the configuration with secrets masked, then start Next.js:
 
-- Content model setup and field configuration
-- Blog writing workflow and best practices
-- Webhook automation for automatic deployments
-- Multi-layer caching mechanisms
-- SEO optimization strategies
-- Troubleshooting common issues
-
-**Start here before setting up your Contentful space.**
-
-### 🎨 [**Visual Explorer Module**](./docs/VISUAL_EXPLORER_README.md) 🎨
-
-**Visual content showcase**: A comprehensive guide for the Visual Explorer module featuring:
-
-- Sora-inspired waterfall layout with Cloudinary integration
-- Automatic image optimization and video thumbnail generation
-- EXIF metadata extraction and display
-- Complete setup and deployment instructions
-- Real-time media management and responsive design
-
-**Fully deployed and production-ready visual portfolio system.**
-
-### 💭 [**Musings System**](./docs/MUSINGS_README.md) 💭
-
-**GitHub Issues as CMS**: An innovative microblogging platform that uses GitHub Issues as a backend:
-
-- Serverless content management with GitHub Issues
-- Next.js ISR with 24-hour cache revalidation
-- Tag-based filtering and modern card design
-- Verification code authentication system
-- Complete technical documentation and setup guide
-
-**Lightweight, scalable solution for personal thoughts and reflections.**
-
-## Important Notes
-
-### Contentful Setup
-
-You will need to create your own Contentful space and define the necessary content models and fields. This project
-relies on specific Contentful structures, so ensure your setup matches the requirements outlined in the
-[Contentful Usage Guide](./docs/CONTENTFUL_GUIDE.md).
-
-### Environment Variables
-
-All variables are declared in [`.env.schema`](./.env.schema) (names, types, which ones are secret). Values live in
-Infisical (EU), project `penn-blog`:
-
-- **Local development**: put the Infisical machine identity in `.env.local` (gitignored, see `AGENTS.md`). `bun dev`
-  loads values from the Infisical `dev` environment through varlock. Run `bunx varlock load --agent` to check the
-  config with secrets masked.
-- **Vercel**: an Infisical Secret Sync pushes the `prod` environment into the Vercel project. Change a value in
-  Infisical, then redeploy. Do not edit variables in the Vercel dashboard.
-
-**Important for Twitter/Social Media Sharing**: Make sure to set `NEXT_PUBLIC_SITE_URL` to your actual deployed domain
-(e.g., `https://yourdomain.vercel.app`) for Open Graph images to work correctly on social platforms.
-
-#### Cloudinary Setup for Visual Explorer
-
-The Visual Explorer module requires Cloudinary for media storage and optimization. To set it up:
-
-1. **Create a Cloudinary Account**: Sign up at [cloudinary.com](https://cloudinary.com)
-2. **Get Your Credentials**: Find them in your Cloudinary dashboard
-   - **Cloud Name**: Found in your dashboard URL and settings
-   - **API Key**: Your unique API identifier
-   - **API Secret**: Your secret authentication key
-3. **Create Visual Folder**: In Cloudinary, create a folder named `visual` for your media files
-4. **Upload Content**: Drag and drop images/videos into the `visual` folder
-5. **Add Metadata**: Use Cloudinary's context fields to add titles, descriptions, and other metadata
-
-The Visual Explorer will automatically display all media from your `visual` folder with optimized delivery and
-responsive sizing.
-
-## Musings System Setup
-
-The Musings system allows you to publish short thoughts and notes directly from your blog to a GitHub repository, where
-they are stored as Issues and displayed on your website. **For complete technical documentation, see [Musings Documentation](./docs/MUSINGS_README.md)**.
-
-### Prerequisites
-
-- A public GitHub repository for storing your musings (e.g., `foreveryh/git-thoughts`)
-- A GitHub Personal Access Token with `public_repo` permissions
-- A GitHub Action in your thoughts repository that generates `public/issues.json`
-
-### Step 1: GitHub Repository Setup
-
-1. **Create a GitHub Repository**:
-
-   - Create a new public repository (e.g., `git-thoughts`)
-   - This will store your musings as GitHub Issues
-
-2. **Set up GitHub Action**:
-   - Create `.github/workflows/update-issues.yml` in your thoughts repository
-   - Configure it to generate `public/issues.json` when issues are created/updated
-   - The JSON should be available at: `https://raw.githubusercontent.com/username/git-thoughts/main/public/issues.json`
-
-### Step 2: GitHub Personal Access Token
-
-1. **Generate Token**:
-   - Go to GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
-   - Click "Generate new token"
-   - Select scopes: `public_repo`
-   - Copy the generated token
-
-### Step 3: Configure Environment Variables
-
-Add these to your `.env` file:
-
-```bash
-# Secret code that must be included in posts for validation
-MUSING_CODE=your_secret_validation_code
-
-# GitHub Personal Access Token with public_repo permissions
-GITHUB_PAT=ghp_your_github_personal_access_token
-```
-
-### Step 4: Usage
-
-1. **Viewing Musings**: Navigate to `/musings` on your website
-2. **Publishing**: Click "New Musing" to open the quick-post dialog
-3. **Content**: Write your thoughts and include the secret validation code
-4. **Publishing**: The content will be posted as a GitHub Issue and appear on your site
-
-### Features
-
-- **ISR Caching**: Pages are statically generated and revalidated every 24 hours
-- **Tag Filtering**: Filter musings by tags (Daily, Idea, Work, Life, etc.)
-- **Markdown Support**: Full markdown rendering with line breaks and formatting
-- **Security**: Secret code validation prevents unauthorized posting
-- **Modern UI**: Elegant card design with gradient hover effects
-- **Mobile Friendly**: Responsive design works on all devices
-- **Smart Titles**: Auto-generated titles from content with intelligent truncation
-
-### Data Synchronization
-
-- GitHub repository updates at 2 AM France time daily
-- Website data updates at 3 AM France time daily via ISR
-- Manual revalidation available through posting new musings
-
-## Musings ISR Cache Issue Resolution
-
-If you've published new GitHub Issues but the blog doesn't show the latest content, this is due to the Next.js ISR caching mechanism.
-
-### Solutions:
-
-1. **Use the revalidation script** (recommended):
-   ```bash
-   # Revalidate production environment
-   ./scripts/revalidate-musings.sh
-   
-   # Revalidate local development environment
-   ./scripts/revalidate-musings.sh "http://localhost:3000"
-   ```
-
-2. **Manual API call**:
-   ```bash
-   # POST request to revalidation endpoint
-   curl -X POST "https://pennlam.com/api/revalidate?path=/musings"
-   ```
-
-3. **Wait for automatic update**:
-   - ISR cache will automatically expire after 24 hours
-   - The first visitor will trigger page regeneration
-
-## Raindrop.io Setup (Bookmarks Feature)
-
-This project includes a bookmarks feature that integrates with [Raindrop.io](https://raindrop.io) to display your saved
-bookmarks. Follow these steps to set up the integration properly:
-
-### Prerequisites
-
-- A Raindrop.io account (free account works)
-- Some bookmark collections created in your Raindrop.io account
-
-### Step 1: Create a Raindrop.io Application
-
-1. **Login to Raindrop.io**:
-
-   - Go to [https://raindrop.io](https://raindrop.io)
-   - Sign in to your account
-
-2. **Access Developer Settings**:
-
-   - Click on your profile avatar in the top-right corner
-   - Select "Settings"
-   - In the left sidebar, find and click "Integrations"
-   - Click on "For developers"
-
-3. **Create New Application**:
-   - Click "Create new app"
-   - Fill in the application details:
-     - **Name**: `Personal Website` (or any name you prefer)
-     - **Description**: `For personal website bookmarks display`
-     - **Site**: Your website URL (e.g., `https://yourdomain.com`)
-     - **Redirect URI**: Your website URL (e.g., `https://yourdomain.com`)
-
-### Step 2: Generate Access Token
-
-1. **Get Test Token**:
-   - After creating the application, you'll see the app details page
-   - In the "Credentials" section, find the "Test token" row
-   - Click "Create test token" button
-   - Copy the generated token (this is your access token)
-
-> **Important**: Use the "Test token", NOT the "Client secret". The Client secret is used for OAuth flows, while the
-> Test token is for direct API access.
-
-### Step 3: Configure Collection IDs
-
-1. **Find Your Collection IDs**:
-
-   - In Raindrop.io, go to your collections
-   - The collection ID can be found in the URL when viewing a collection
-   - For example, in `https://app.raindrop.io/my/12345678`, the ID is `12345678`
-
-2. **Update Constants File**:
-   - Open `src/lib/constants.js`
-   - Update the `COLLECTION_IDS` array with your actual collection IDs:
-   ```javascript
-   export const COLLECTION_IDS = [
-     12345678, // Replace with your actual collection IDs
-     87654321
-     // Add more collection IDs as needed
-   ]
-   ```
-
-### Step 4: Set Environment Variable
-
-Save the access token in Infisical as `RAINDROP_ACCESS_TOKEN` (`dev` for local, `prod` for Vercel).
-
-### Step 5: Restart Development Server
-
-After updating the environment variables, restart your Next.js development server:
-
-```bash
-npm run dev
-# or
+```sh
+bunx varlock load --agent
 bun dev
 ```
 
-### Troubleshooting
+Open the URL that Portless prints for `pennlam`. If configuration validation fails, check the machine identity and the
+required variables in [`.env.schema`](./.env.schema) first.
 
-- **401 Unauthorized Error**: Ensure you're using the Test token, not the Client secret
-- **Empty Bookmarks**: Verify that your collection IDs in `constants.js` match your actual Raindrop.io collections
-- **Network Errors**: Check if your Raindrop.io account has the collections you're trying to access
+## Where to update content
 
-### API Rate Limits
+| Route                  | Content source                                                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/writing`, `/journey` | Edit posts and logbook entries in [Contentful](./docs/CONTENTFUL_GUIDE.md).                                                                                                                                      |
+| `/musings`             | Publish [GitHub Issues](./docs/MUSINGS_README.md). The page reads `public/issues.json` from `Penn-Lam/git-thoughts`.                                                                                             |
+| `/bookmarks`           | Select Raindrop.io collections with `COLLECTION_IDS` in [constants.js](./src/lib/constants.js). [Local shelves](./src/lib/local-shelves.js) also appear on the site, but only Raindrop items appear in the feed. |
+| `/visual`              | Upload images and videos to the `visual` folder in [Cloudinary](./docs/VISUAL_EXPLORER_README.md).                                                                                                               |
+| `/workspace`           | Edit the equipment list in [hardware.json](./src/data/workspace/hardware.json).                                                                                                                                  |
+| `/friends`             | Edit the link directory in [friends.json](./src/data/friends.json).                                                                                                                                              |
 
-Raindrop.io has API rate limits. The current implementation includes:
+If a new musing is missing, check whether the issue appears in `public/issues.json` first. The
+[publishing API](./src/app/api/musings/route.js) uses `GITHUB_REPO`, while the [page](./src/app/musings/page.js) has a
+fixed source URL. Changing the publishing destination alone won’t change what the page reads. Next.js revalidates the
+JSON on request after 24 hours.
 
-- Cache duration: 2 days for bookmark data
-- Request timeout: 10 seconds
-- Automatic error handling for failed requests
+## Checks and production preview
 
-For more information about Raindrop.io API, visit: [https://developer.raindrop.io](https://developer.raindrop.io)
+| Command            | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| `bun test src/lib` | Run the library tests.                     |
+| `bun run lint`     | Run ESLint and Oxlint.                     |
+| `bun run build`    | Create a production build.                 |
+| `bun run start`    | Serve the latest production build locally. |
 
-## Analytics & Monitoring
+## Deploy to Vercel
 
-### Vercel Analytics
+Declare new variables in [`.env.schema`](./.env.schema) and set their values in both `dev` and `prod` in Infisical.
+Secret Sync copies `prod` to Vercel. After the sync finishes, redeploy to pick up the changes. Do not edit variables in
+the Vercel dashboard.
 
-Built-in website analytics with zero configuration. Access your metrics in the Vercel Dashboard → Analytics tab after deployment.
-
-## Original README
-
-For more information about the original project, please refer to the original
-[onur.dev repository](https://github.com/onurschu/onur.dev).
+See [LICENSE.txt](./LICENSE.txt) for the original site author’s reuse guidelines.
