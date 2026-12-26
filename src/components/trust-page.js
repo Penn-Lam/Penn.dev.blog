@@ -21,7 +21,7 @@ export function TrustPage({ page }) {
             <section key={section.heading} className="mb-8">
               <h2 className="text-title-3-semibold mb-3">{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="text-body-regular text-text-secondary">
+                <p key={paragraph} className="text-body-regular text-text-secondary max-w-[65ch]">
                   {paragraph}
                 </p>
               ))}

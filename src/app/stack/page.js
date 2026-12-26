@@ -21,7 +21,7 @@ export default async function StackPage() {
         <div className="content">
           <PageTitle title="Stack" />
 
-          <p className="text-text-secondary mb-2 leading-relaxed">
+          <p className="text-text-secondary mb-2 max-w-[65ch] leading-relaxed">
             The tools I plug in every day. Each one has been battle-tested in real workflows. Pick up a cartridge to
             look at it.
           </p>

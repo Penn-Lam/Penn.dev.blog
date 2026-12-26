@@ -9,7 +9,12 @@ import { PageTitle } from '@/components/page-title'
 import { ScrollArea } from '@/components/scroll-area'
 import { WritingViews } from '@/components/writing-views'
 import { getAllPostSlugs, getPost, getWritingSeo } from '@/lib/contentful'
-import { getDateTimeFormat, isDevelopment } from '@/lib/utils'
+import { cn, getDateTimeFormat, isDevelopment } from '@/lib/utils'
+
+const HAN_PATTERN = /\p{Script=Han}/u
+
+// 版心取整 40 个汉字：两端对齐时，纯汉字的行不用拉伸
+const MEASURE = 'max-w-[40em] lg:max-w-[40em]'
 
 export async function generateStaticParams() {
   const allPosts = await getAllPostSlugs()
@@ -82,7 +87,7 @@ export default async function WritingSlug(props) {
           <WritingViews slug={slug} />
         </FloatingHeader>
         <div className="content-wrapper @container/writing">
-          <article className="content">
+          <article lang={HAN_PATTERN.test(title) ? 'zh-CN' : undefined} className={cn('content', MEASURE)}>
             <PageTitle
               plain
               title={title}
@@ -96,7 +101,10 @@ export default async function WritingSlug(props) {
             <RichText content={content} />
           </article>
           <ClientOnly>
-            <CommentSection page={`writing:${slug}`} className="border-separator-border mt-12 border-t pt-8" />
+            <CommentSection
+              page={`writing:${slug}`}
+              className={cn('border-separator-border mx-auto mt-12 w-full border-t pt-8', MEASURE)}
+            />
           </ClientOnly>
         </div>
       </ScrollArea>

@@ -22,7 +22,7 @@ export const WritingLink = ({ post, viewCount, isMobile, isActive, isLoading }) 
           isMobile && 'border-separator-border text-body-regular rounded-none border-b px-4 py-3'
         )}
       >
-        <span className="text-body-medium">{post.title}</span>
+        <span className="text-body-medium text-balance">{post.title}</span>
         <span className={cn('transition-colors duration-300', isActive ? 'text-white/80' : 'text-text-secondary')}>
           <time dateTime={date}>{formattedDate}</time>{' '}
           <span>

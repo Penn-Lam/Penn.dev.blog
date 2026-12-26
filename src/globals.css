@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 tailwindcss、styles/theme.css（颜色与字体栈 token）、styles/typography.css、styles/scene-dusk.css（首页 Dusk 场景）、@fuma-comment 预设
- * [OUTPUT]: 全站基础样式、Tailwind 断点与动画 token、Brittany Signature 的 @font-face、写作区字体覆盖
+ * [OUTPUT]: 全站基础样式、Tailwind 断点与动画 token、Brittany Signature 的 @font-face、写作区字体覆盖、中西文间距与断行规则
  * [POS]: 全站唯一的入口样式表，由 app/layout.js 引入；字体栈只引用 theme.css 的 --font-*，不在这里另写
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -20,6 +20,8 @@
   font-style: normal;
   font-display: swap;
 }
+
+@custom-variant lang-zh (&:lang(zh));
 
 @theme static {
   --sh-identifier: #171717;
@@ -105,6 +107,18 @@
 
   body {
     @apply font-sans text-base text-gray-900;
+    /* 中西文之间自动留空隙；行首全角开括号、开引号去掉左半边空白。不支持的浏览器忽略。 */
+    text-autospace: normal;
+    text-spacing-trim: trim-start;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp,
+  input,
+  textarea {
+    text-autospace: no-autospace;
   }
 
   [data-radix-portal] {
@@ -161,6 +175,12 @@
     @apply mb-6 leading-[1.75];
   }
 
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
+  }
+
   a,
   button {
     @apply cursor-pointer outline-hidden;
@@ -182,7 +202,7 @@
   h1,
   h2,
   h3 {
-    @apply scroll-mt-16 font-semibold tracking-tighter text-black slashed-zero lg:scroll-mt-8;
+    @apply scroll-mt-16 font-semibold tracking-tight text-balance text-black slashed-zero lg:scroll-mt-8;
   }
 
   h1 {
@@ -199,6 +219,11 @@
 
   h2 + h3 {
     @apply mt-0!;
+  }
+
+  /* 汉字字身自带间隙，负字距会让笔画相碰；折行的中文标题也要比西文松一点。 */
+  :is(h1, h2, h3):lang(zh) {
+    @apply leading-[1.4] tracking-normal;
   }
 
   ol {

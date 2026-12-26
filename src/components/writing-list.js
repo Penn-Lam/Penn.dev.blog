@@ -111,7 +111,7 @@ const WritingItem = memo(function WritingItem({ item, year, isFirst, viewCount, 
               {dateWithMonthAndYear}
             </time>
           </span>
-          <span className="col-span-2 line-clamp-4 min-w-0 md:col-span-6">{title}</span>
+          <span className="col-span-2 line-clamp-4 min-w-0 text-balance md:col-span-6">{title}</span>
           <span className="col-span-1">
             <ViewCount count={formattedViewCount} isLoading={isLoading} />
           </span>

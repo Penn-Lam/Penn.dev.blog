@@ -21,7 +21,7 @@ export default async function Workspace() {
       <div className="content-wrapper">
         <div className="content">
           <PageTitle title="Workspace" />
-          <p className="text-text-secondary leading-relaxed">
+          <p className="text-text-secondary max-w-[65ch] leading-relaxed">
             The machines I build on. The one below is from the late nineties and still works: click it, type, drag the
             mouse, load the CD.
           </p>

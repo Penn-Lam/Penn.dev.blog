@@ -128,7 +128,7 @@ function options(links, { linkClassName } = {}) {
         return (
           <h2
             id={url}
-            className="group relative mt-6 mb-2 w-fit cursor-pointer before:absolute before:-left-4 hover:before:content-['#']"
+            className="group relative mt-10 mb-2 w-fit cursor-pointer before:absolute before:-left-4 hover:before:content-['#']"
           >
             <a href={`#${url}`} className="group-hover:underline group-hover:underline-offset-4">
               {children}
@@ -151,9 +151,13 @@ function options(links, { linkClassName } = {}) {
           </h3>
         )
       },
+      // empty:hidden 去掉编辑器里留下的空段落，否则标题下方会多出一段空白。
+      // 只在正文栏够宽时两端对齐：窄栏一行约 20 字，夹着长英文会拉出大空隙。
       // Must be a <div> instead of <p> to avoid descendant issue, hence to avoid mismatching UI between server and client on hydration.
       [BLOCKS.PARAGRAPH]: (_, children) => (
-        <div className="mb-4 leading-[1.75] last:mb-0 [&:has(+ul)]:mb-1">{children}</div>
+        <div className="lang-zh:@min-[36rem]/writing:text-justify mb-4 leading-[1.75] text-pretty last:mb-0 empty:hidden [&:has(+ul)]:mb-1">
+          {children}
+        </div>
       ),
       [BLOCKS.UL_LIST]: (_, children) => <ul className="mb-4 flex list-disc flex-col gap-0.5 pl-6">{children}</ul>,
       [BLOCKS.OL_LIST]: (_, children) => (
@@ -183,7 +187,7 @@ function options(links, { linkClassName } = {}) {
               nopin="nopin"
             />
             {asset.description && (
-              <figcaption className="text-caption-1-regular text-text-tertiary text-center break-all">
+              <figcaption className="text-caption-1-regular text-text-tertiary max-w-full text-center text-balance wrap-break-word">
                 {asset.description}
               </figcaption>
             )}
