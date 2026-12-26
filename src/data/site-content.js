@@ -6,6 +6,7 @@ export const PROFILE_URLS = [
   'https://github.com/Penn-Lam',
   'https://www.linkedin.com/in/penn-lam',
   'https://x.com/pennlm',
+  'https://cyclic-gazelle-3ab.notion.site/Penn-s-User-Manual-44225ed1cf8e8167b4b6ea5178b55e5a',
   'https://bonjour.bio/pennlam'
 ]
 
@@ -62,7 +63,7 @@ export const TRUST_PAGES = {
       {
         heading: 'Verified profiles',
         paragraphs: [
-          'GitHub: https://github.com/Penn-Lam. LinkedIn: https://www.linkedin.com/in/penn-lam. X: https://x.com/pennlm. Bonjour: https://bonjour.bio/pennlam. These links are also included in the site’s Person structured data so software agents can associate them with this website.'
+          'GitHub: https://github.com/Penn-Lam. LinkedIn: https://www.linkedin.com/in/penn-lam. X: https://x.com/pennlm. Notion, with my personal user manual and public notes: https://cyclic-gazelle-3ab.notion.site/Penn-s-User-Manual-44225ed1cf8e8167b4b6ea5178b55e5a. Bonjour: https://bonjour.bio/pennlam. These links are also included in the site’s Person structured data so software agents can associate them with this website.'
         ]
       },
       {

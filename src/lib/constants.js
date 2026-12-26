@@ -14,6 +14,7 @@ import {
   LinkIcon,
   MagicWandIcon,
   NavigationIcon,
+  NotionIcon,
   PencilEdit01Icon,
   SparklesIcon,
   XLogoIcon
@@ -35,6 +36,11 @@ export const PROFILES = {
     title: 'LinkedIn',
     url: 'https://www.linkedin.com/in/penn-lam', // 请替换为您的 LinkedIn 个人资料 URL
     icon: <LinkedinIcon size={16} />
+  },
+  notion: {
+    title: 'Notion',
+    url: 'https://cyclic-gazelle-3ab.notion.site/Penn-s-User-Manual-44225ed1cf8e8167b4b6ea5178b55e5a',
+    icon: <NotionIcon size={16} />
   },
   bonjour: {
     title: 'Bonjour',

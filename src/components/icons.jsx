@@ -61,6 +61,7 @@ export {
   MagicWand as MagicWandIcon,
   Mouse as MouseIcon,
   NavigationArrow as NavigationIcon,
+  NotionLogo as NotionIcon,
   Pause as PauseIcon,
   PencilLine as PencilEdit01Icon,
   Play as PlayIcon,
