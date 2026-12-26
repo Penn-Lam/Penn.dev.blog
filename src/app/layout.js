@@ -55,9 +55,12 @@ const iaWriterQuattroS = localFont({
   preload: false
 })
 
+// 文章正文字体。WOFF2 由同目录的 TTF 无损封装，下载量比线上经 br 压缩的 TTF 少约四分之一；TTF 留给 lib/fonts.js 出 OG 图。
+// 后备字体按 Times New Roman 校准字宽，换字体时西文少跳动。
 const fzPingXianYaSong = localFont({
-  src: [{ path: '../assets/fonts/FZPingXianYaSong-Regular.ttf', weight: '400', style: 'normal' }],
+  src: [{ path: '../assets/fonts/FZPingXianYaSong-Regular.woff2', weight: '400', style: 'normal' }],
   variable: '--font-fz-pingxian-yasong',
+  adjustFontFallback: 'Times New Roman',
   display: 'swap',
   preload: false
 })
