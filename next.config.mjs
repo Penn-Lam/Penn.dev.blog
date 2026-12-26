@@ -128,7 +128,7 @@ const nextConfig = {
   },
   experimental: {
     inlineCss: true,
-    optimizePackageImports: ['framer-motion', '@supabase/supabase-js', 'react-tweet'],
+    optimizePackageImports: ['framer-motion', '@supabase/supabase-js'],
     webVitalsAttribution: ['FCP', 'LCP', 'CLS', 'FID', 'TTFB', 'INP']
   }
 }

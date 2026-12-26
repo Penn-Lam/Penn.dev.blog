@@ -69,7 +69,6 @@
     "react-hook-form": "^7.56.3",
     "react-intersection-observer": "^9.16.0",
     "react-markdown": "^10.1.0",
-    "react-tweet": "^3.2.2",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",

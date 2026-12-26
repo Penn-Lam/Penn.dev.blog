@@ -50,7 +50,7 @@ export const BookmarkCard = ({ bookmark, order }) => {
     const match = bookmark.link.match(/\/status\/(\d+)/) ?? []
     const tweetId = match[1]
 
-    return <TweetCard id={tweetId} />
+    return <TweetCard id={tweetId} preview={{ text: bookmark.excerpt || bookmark.title, url: bookmark.link }} />
   }
 
   // 空状态处理
