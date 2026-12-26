@@ -16,19 +16,19 @@ scene-store.js: 场景状态。`useSyncExternalStore` 读，`setScene` 写并广
 
 scene-store.test.js: 场景轮换顺序、旧键回退和音效播放的测试。
 
-scene-window.js: 舷窗形状的切换按钮，也是过场的唯一执行者。舷窗是一张内联 SVG。点一下：遮光板关上、换到下一个场景、遮光板打开。遮光板位置
+scene-window.js: 舷窗形状的切换按钮，也是过场的唯一执行者。点一下：遮光板关上、换到下一个场景、遮光板打开。遮光板位置
 `p`（0 全开，1 全关）逐帧写 CSS 变量，不触发 React 重渲染。同一个 `p`
 驱动全屏暗场。暗场是以舷窗为圆心的径向渐变，七个色标平滑衰减，没有光圈的边：舷窗是光源，离窗越远暗得越早，关严时整屏全黑，场景在全黑里换。暗场用
 `createPortal` 挂到 `body`，组件卸载时一起消失。
 
-scene-window-shapes.js: 舷窗各层的轮廓（外壳、两级台阶、玻璃、遮光板），SVG 路径，坐标系宽 120、高 172.61。从一张真实舷窗照片上逐条描出来，数值由脚本生成，不手改单个坐标。被遮光板挡住的顶部是估计值。
+scene-window.module.css: 舷窗各层的摆放、窗外流动的云海和全屏暗场
+`.dim`。从后往前四层：天空、内框（含胶条和玻璃反光）、遮光板、外壳。后三层是同一张贴图的三块，天空是 CSS 画的。每个场景的贴图和天空颜色是挂在
+`.window` 上的一组变量，按 `<html data-scene>` 切换。
 
-scene-window.module.css: 舷窗的颜色、光影和全屏暗场
-`.dim`。形状不在这里。光照约定：窗玻璃是光源，外壳背光发灰，台阶受光发白，右侧一束斜光，左下角一条斜向明暗交界线。浅色与 Dusk 是挂在
-`.window` 上的两套调色板变量，按 `data-scene` 切换。颜色是实物固有色，写字面值。
+../../../scripts/scene-window/render.py: 贴图和云纹理的来源。用 Blender 渲染窗体：形状、塑料和胶条的材质、每个场景的光都在脚本里定，改样子就改脚本重跑，不手工修图。光照约定：阳光从左侧射进来，在右侧内框留一道光斑；窗外天空的颜色映在内框上。改了 CSS 里天空的颜色，要同步脚本里的 `sky` 再重出。
 
-scene-boot.js: 服务端组件 `SceneBootScript` 与存储键 `STORAGE_KEY`。一段放在 `<head>` 的内联脚本，在浏览器画第一帧之前读 `localStorage` 并写好 `<html data-scene>`。没有它，整页加载时会先闪一下默认主题。
-dusk-mode.js: 无界面组件。场景是 `dusk` 时给 `<html>` 写 `data-scene="dusk"`。样式在 `src/styles/scene-dusk.css`。
+scene-boot.js: 服务端组件 `SceneBootScript` 与存储键 `STORAGE_KEY`、`LEGACY_SUNNY_KEY`。一段放在 `<head>` 的内联脚本，在浏览器画第一帧之前读 `localStorage` 并写好 `<html data-scene>`。没有它，整页加载时会先闪一下默认主题和默认舷窗。
+dusk-mode.js: 无界面组件。把当前场景写到 `<html data-scene>`，`default` 时去掉这个属性。Dusk 的整页样式在 `src/styles/scene-dusk.css`。
 
 ## 约定
 
@@ -45,8 +45,10 @@ dusk-mode.js: 无界面组件。场景是 `dusk` 时给 `<html>` 写 `data-scene
 
 首帧约定：`<html data-scene>` 有两个写入方。整页加载的第一帧由 `scene-boot.js` 写；之后的切换由 `dusk-mode.js` 写，它读 `readScene()` 的真实值，不读水合期间还是 `default` 的 hook 值。场景只存在访客的浏览器里，服务端渲染不出主题，所以首帧只能靠内联脚本。
 
-云海图是 480×720 的 WebP，用 `slimdeer` 压缩（每张约 2KB）。换图时先出 PNG 再 `slimdeer <图>.png --format webp`；slimdeer 0.3.1 不认 ffmpeg 写出的 JPEG（文件头没有 JFIF 段），所以不要拿 JPEG 直接喂。
+云海约定：景色要朦胧，不画具体的机翼、海面或云团轮廓。两层无缝云纹理（浅灰的云海、白色的薄云）铺在两张伸向地平线的透视平面上横移，近处快、远处慢；整片天空再叠三个动作：慢浮沉、慢侧倾、偶尔一下轻颠簸，窗框不动。地平线要留一道柔和的明暗分界（天边亮，云面稍暗）：糊得没有分界时，浮沉和侧倾就看不出来。全部是 `transform`、`translate`、`rotate` 动画，不经过 JS。系统设置了“减少动态效果”时云海静止。
 
-预热约定：为了第一次切换不卡，声音提前加载。舷窗挂上后在浏览器空闲时加载翻板音效，并经 `scene-store.js` 的 `announceUpcomingScene` 预告下一个场景；`components/sunny-mode.js`（环境音 770KB）和 `vinyl-player/music-player.js`（播放器与第一首歌）经 `onUpcomingScene` 各自预热。预告只在有舷窗的页面发出，所以其他页面不会白下载。访客开省流量模式时不预告。
+贴图约定：贴图是带透明通道的 AVIF，用 `slimdeer --target 86` 压缩（舷窗每张十几 KB，云纹理每张约 3KB）；低于 86 时透明角落会留下淡淡的残影。窗洞的高度由贴图撑开，贴图没到时天空也不出现，不会先露出一块没有窗框的天。不要改回 SVG 加 CSS 滤镜：Safari 不支持 SVG 子元素上的 CSS 滤镜，柔影会变成硬边色带。
+
+预热约定：为了第一次切换不卡，声音提前加载。舷窗挂上后在浏览器空闲时加载翻板音效和下一个场景的舷窗图，并经 `scene-store.js` 的 `announceUpcomingScene` 预告下一个场景；`components/sunny-mode.js`（环境音 770KB）和 `vinyl-player/music-player.js`（播放器与第一首歌）经 `onUpcomingScene` 各自预热。预告只在有舷窗的页面发出，所以其他页面不会白下载。访客开省流量模式时不预告。舷窗图没取完就点了切换，窗会多关一会儿等它，最多 1.2 秒。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

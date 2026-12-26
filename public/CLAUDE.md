@@ -15,6 +15,7 @@ ICO 在 src/app/favicon.ico，不放这里，避免与 App Router 文件约定�
 assets/logo.webp: 像素头像主稿，站点图标源图
 assets/me.avif: 侧栏头像
 assets/bookmark-fallback.webp / friends-card.png / leaves.png / summer-garden-ambience.mp3: 页面素材
+assets/window-default.avif / window-sunny.avif / window-dusk.avif: 首页舷窗的贴图，每个场景一张；assets/window-clouds.avif / window-puffs.avif: 窗外的云纹理。都由 scripts/scene-window/render.py 生成，不手工替换
 fonts/: 签名字体
 tools/: 旧工具页的 SVG logo。/stack 改成卡带后不再引用
 stack/labels/: /stack 卡带的贴纸图，每个工具一张 `<slug>.webp`，480×320。两种画风并存。新画风（chatgpt、notion、paper、amp、tailscale）：16 位像素画背景加像素字体，只用该品牌官网的颜色、官方 logo 或吉祥物；每张的版式取自该产品自己的场景（对话气泡、页面卡片、软件窗口、游戏对话框、夜景招牌），不共用模板。旧画风（其余各张）：80 年代日本游戏卡带标签的丝网印刷风格（四色、半调网点、粗描边）。zed 是喷绘赛车图。卡带的贴纸槽宽高比 3:2，与贴纸图一致，不裁切；槽的四角有圆角，重要内容不贴边。`tools.json` 的 `shell` 外壳色随贴纸取品牌色

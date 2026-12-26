@@ -1,9 +1,13 @@
 /**
- * [INPUT]: 无（云海图由 scene-window.js 的 SVG 引用）
+ * [INPUT]: 舷窗图 public/assets/window-{default,sunny,dusk}.avif；云纹理 public/assets/window-clouds.avif、window-puffs.avif；
+ *          <html data-scene>（首帧由 scene-boot.js 写，之后由 dusk-mode.js 写）
  * [OUTPUT]: scene-window.js 用的全部类名
- * [POS]: 舷窗的颜色、光影和全屏暗场。形状不在这里，在 scene-window-shapes.js。
- *        材质颜色是塑料、玻璃和阴影的固有色，不随主题 token 变，所以写字面值；浅色与 Dusk 两套调色板挂在 .window 上。
- *        光照约定：窗玻璃是光源。外壳背光发灰，台阶受光发白；右侧一束斜光，左下角有一条斜向明暗交界线。
+ * [POS]: 舷窗各层的摆放、窗外会动的天空，以及全屏暗场。
+ *        窗体的形状、材质和光影都渲染在图里（scripts/scene-window/render.py），这里不画。不要改回 SVG 加 CSS 滤镜：
+ *        Safari 不支持 SVG 子元素上的 CSS 滤镜，柔影会变成硬边色带。
+ *        天空是 CSS 画的：渐变加两层云。云纹理铺在两张伸向地平线的透视平面上横移，近处快、远处慢；整片天空再轻微浮沉和侧倾。
+ *        全部是 transform 类动画，由合成器执行，不占主线程。
+ *        长度就是舷窗坐标：窗宽固定 120px，1 个单位 = 1px。贴图的位置和尺寸要和渲染脚本里的 RECT、SHEET 对上。
  *        --p 是遮光板位置（0 全开，1 全关），由 JS 逐帧写入。
  *        .dim 是挂在 body 上的全屏暗场：以舷窗为圆心的径向渐变，圆心、半径和各色标不透明度由 JS 逐帧写入。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -12,22 +16,17 @@
 .window {
   --p: 0;
 
-  /* 调色板：外壳三档、台阶三档、遮光板三档、胶条、刻线、亮边、投影 */
-  --body-lo: #c2bbb7;
-  --body: #d4cdc8;
-  --body-hi: #e9e3de;
-  --bezel-lo: #ddd6d0;
-  --bezel: #f3eee8;
-  --lit: #fffcf7;
-  --panel-lo: #a59b90;
-  --panel: #b9afa4;
-  --panel-hi: #d0c7bc;
-  --gasket: #8a837c;
-  --line: rgb(84 72 62 / 0.52);
-  --rim: rgb(255 255 255 / 0.92);
-  --cast: rgb(84 70 58);
-  --dusk: 0;
-  --sheen: 1;
+  /* What changes with the scene: the window picture; the sky from top to horizon; the haze over far and near clouds;
+     the dark and bright side of the clouds */
+  --sheet: url('/assets/window-default.avif');
+  --sky-top: #88c0fb;
+  --sky-mid: #a9d4fc;
+  --sky-low: #dfeefa;
+  --far: #c7d8ea;
+  --near: #a9c0dc;
+  --cloud-dark: #b2c7e1;
+  --cloud-lit: #e9f2fa;
+  --puffs: 0.32;
   position: relative;
   display: block;
   width: 120px;
@@ -47,6 +46,36 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Keyed on <html data-scene>, which is set before the first paint: a full page load starts with the visitor's scene
+   and downloads only that scene's picture */
+:global(html[data-scene='sunny']) .window {
+  --sheet: url('/assets/window-sunny.avif');
+  --sky-top: #5fabee;
+  --sky-mid: #90c8f6;
+  --sky-low: #dff0fb;
+  --far: #c8ddf0;
+  --near: #9bbbdd;
+  --cloud-dark: #a9c5e4;
+  --cloud-lit: #f6fafe;
+  --puffs: 0.42;
+}
+
+:global(html[data-scene='dusk']) .window {
+  --sheet: url('/assets/window-dusk.avif');
+  --sky-top: #5a78aa;
+  --sky-mid: #8086ad;
+  --sky-low: #d28696;
+  --far: #a07a9b;
+  --near: #59658f;
+  --cloud-dark: #666d98;
+  --cloud-lit: #a288a5;
+  --puffs: 0.12;
+}
+
+.window.dragging {
+  cursor: grabbing;
+}
+
 /* 遮光板把手区：盖住窗的上半截，手指从这里往下拖才拉动遮光板。
    touch-action 在手指落下的那一刻按落点元素决定，所以要单独一个元素，不能写在整扇窗上（那样窗会挡住页面滚动）。
    比看得见的遮光板大一圈，凑够手指的落点 */
@@ -57,228 +86,217 @@
   touch-action: none;
 }
 
-/* Dusk：同一块塑料放在拂晓的机舱里。外壳是冷调的灰紫，台阶被窗外的霞光照成暖白，和整页的蓝紫天空拉开明度 */
-.window[data-scene='dusk'] {
-  --body-lo: #8d86ab;
-  --body: #aca5c4;
-  --body-hi: #c9c2da;
-  --bezel-lo: #c3b6cc;
-  --bezel: #ecdde3;
-  --lit: #fff1e6;
-  --panel-lo: #777098;
-  --panel: #8d85ab;
-  --panel-hi: #aea6c4;
-  --gasket: #5a5380;
-  --line: rgb(40 32 78 / 0.55);
-  --rim: rgb(255 244 236 / 0.9);
-  --cast: rgb(18 12 48);
-  --dusk: 1;
-
-  /* 深色天空上同样的反光会显得刺眼，压到四成 */
-  --sheen: 0.4;
-}
-
-.window.dragging {
-  cursor: grabbing;
-}
-
-.frame {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+/* ---- The window itself: frame, shade and housing are tiles of one picture, so they appear together or not at all ---- */
+.reveal,
+.shade,
+.housing {
+  position: absolute;
+  background: var(--sheet) no-repeat 0 0 / 254px 298px;
   pointer-events: none;
 }
 
-/* ---- 渐变色标：颜色取调色板变量 ---- */
-.bodyLo {
-  stop-color: var(--body-lo);
+/* The opening shows the sky, the inner frame and the shade. It is a little larger than the hole in the housing, so its
+   edge stays hidden */
+.opening {
+  position: absolute;
+  top: 14px;
+  left: 8px;
+  overflow: hidden;
+  width: 104px;
+  max-height: 146px;
+  border-radius: 34px;
+  pointer-events: none;
 }
 
-.body {
-  stop-color: var(--body);
+/* Never painted, only measured: the picture gives the opening its height. Until it has loaded the height is 0, so the
+   sky does not show up on its own before the window around it. A mask would do the same, but browsers fetch mask images
+   in CORS mode, which downloads the picture a second time */
+.opening::before {
+  content: var(--sheet);
+  display: block;
+  font-size: 0;
+  line-height: 0;
+  visibility: hidden;
 }
 
-.bodyHi {
-  stop-color: var(--body-hi);
+/* Everything outside the plane. The frame stays put while the view rises, tilts and now and then shakes,
+   which reads as flight. The three periods are coprime, so the motion does not visibly repeat.
+   The horizon needs its soft edge, a bright sky above a darker deck: without it nobody sees the view sway */
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--sky-top) 14px, var(--sky-mid) 44px, var(--sky-low) 72px);
+  animation:
+    bob 11s ease-in-out infinite,
+    roll 17s ease-in-out infinite,
+    jolt 19s ease-in-out infinite;
 }
 
-.bezelLo {
-  stop-color: var(--bezel-lo);
+/* Two cloud layers seen from above. Each is a horizontal plane --drop px below the eye that starts at the horizon
+   (72px) and runs towards the viewer, so perspective alone makes near clouds pass faster than far ones.
+   The upper layer is nearer to the eye and therefore faster */
+.clouds,
+.puffs {
+  --plane: perspective(30px) translateY(var(--drop)) rotateX(90deg);
+  position: absolute;
+  top: -104px;
+  left: -368px;
+  width: 1360px;
+  height: 190px;
+  background-position: 0 100%;
+  background-size: var(--tile) auto;
+  transform: var(--plane);
+  transform-origin: 420px 176px;
 }
 
-.bezel {
-  stop-color: var(--bezel);
+/* The texture holds light and shade only; multiply and screen map it to the colours of the scene */
+.clouds {
+  --drop: 50px;
+  --tile: 400px;
+  background-image:
+    linear-gradient(var(--cloud-dark), var(--cloud-dark)), linear-gradient(var(--cloud-lit), var(--cloud-lit)),
+    url('/assets/window-clouds.avif');
+  background-blend-mode: screen, multiply, normal;
+  animation: fly 32s linear infinite;
 }
 
-.lit {
-  stop-color: var(--lit);
+.puffs {
+  --drop: 36px;
+  --tile: 520px;
+  background-image: url('/assets/window-puffs.avif');
+  opacity: var(--puffs);
+  animation: fly 41.6s linear infinite;
 }
 
-.panelLo {
-  stop-color: var(--panel-lo);
+/* Haze hides the far edge of the planes, softens the distance and deepens the clouds below the window */
+.sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 68px,
+    var(--far) 77px,
+    var(--far) 81px,
+    color-mix(in srgb, var(--far) 74%, transparent) 92px,
+    color-mix(in srgb, var(--far) 34%, transparent) 107px,
+    color-mix(in srgb, var(--far) 12%, transparent) 122px,
+    color-mix(in srgb, var(--near) 30%, transparent) 146px
+  );
 }
 
-.panel {
-  stop-color: var(--panel);
+@keyframes fly {
+  to {
+    transform: var(--plane) translateX(calc(-1 * var(--tile)));
+  }
 }
 
-.panelHi {
-  stop-color: var(--panel-hi);
+/* Slow swells of uneven height */
+@keyframes bob {
+  12% {
+    translate: 0 -4px;
+  }
+
+  27% {
+    translate: 0 1.6px;
+  }
+
+  40% {
+    translate: 0 -1.8px;
+  }
+
+  58% {
+    translate: 0 4.4px;
+  }
+
+  73% {
+    translate: 0 -1.2px;
+  }
+
+  86% {
+    translate: 0 2.8px;
+  }
 }
 
-.cast {
-  stop-color: var(--cast);
+@keyframes roll {
+  0%,
+  100% {
+    rotate: -2.6deg;
+  }
+
+  24% {
+    rotate: 2.3deg;
+  }
+
+  43% {
+    rotate: -1deg;
+  }
+
+  70% {
+    rotate: 2.8deg;
+  }
 }
 
-/* ---- 外壳 ---- */
+/* Light turbulence: two short shakes that die out within a second */
+@keyframes jolt {
+  20%,
+  25%,
+  66%,
+  70% {
+    transform: none;
+  }
 
-/* 贴墙的投影：四周一圈，顶部最重，底部最轻 */
-.drop {
-  fill: var(--body);
-  filter: drop-shadow(0 0 1.2px color-mix(in srgb, var(--cast) 45%, transparent))
-    drop-shadow(0 -1px 4px color-mix(in srgb, var(--cast) 26%, transparent))
-    drop-shadow(0 2px 10px color-mix(in srgb, var(--cast) 24%, transparent));
+  21% {
+    transform: translateY(2.4px);
+  }
+
+  22% {
+    transform: translateY(-1.7px);
+  }
+
+  23% {
+    transform: translateY(1px);
+  }
+
+  24% {
+    transform: translateY(-0.4px);
+  }
+
+  67% {
+    transform: translateY(-1.8px);
+  }
+
+  68% {
+    transform: translateY(1.3px);
+  }
+
+  69% {
+    transform: translateY(-0.6px);
+  }
 }
 
-/* 外壳是鼓起来的：外沿一圈向墙面收暗，内侧一道柔和的高光 */
-.housingRoll {
-  fill: none;
-  stroke: var(--cast);
-  stroke-opacity: 0.34;
-  stroke-width: 7;
-  filter: blur(2px);
+/* Inner frame, seal and the reflection on the glass; the sky shows through the pane */
+.reveal {
+  inset: 0;
+  background-position: -150px 0;
 }
 
-.housingSheen {
-  fill: none;
-  stroke: #fff;
-  stroke-opacity: 0.4;
-  stroke-width: 1.6;
-  transform: translate(0.7px, 1.1px);
-  filter: blur(0.5px);
-}
-
-.outline {
-  fill: none;
-  stroke: var(--cast);
-  stroke-opacity: 0.5;
-  stroke-width: 0.6;
-}
-
-/* ---- 两级台阶：被窗外的光照亮，各带一条暗线 ---- */
-
-/* 第一级台阶外面一圈柔影，让它从外壳里陷进去 */
-.ridgeGlow {
-  fill: none;
-  stroke: var(--cast);
-  stroke-opacity: 0.3;
-  stroke-width: 2.4;
-  filter: blur(1px);
-}
-
-.ridge {
-  stroke: var(--cast);
-  stroke-opacity: 0.55;
-  stroke-width: 0.7;
-}
-
-.step {
-  stroke: var(--line);
-  stroke-width: 0.6;
-}
-
-/* 每级台阶往里陷：左上内沿落一道影子，右下内沿一道亮边 */
-.innerShadow {
-  fill: none;
-  stroke: var(--cast);
-  stroke-opacity: 0.34;
-  stroke-width: 3;
-  transform: translate(0.9px, 1.3px);
-  filter: blur(0.9px);
-}
-
-.innerLight {
-  fill: none;
-  stroke: var(--rim);
-  stroke-width: 1.1;
-  transform: translate(-0.5px, -0.6px);
-  filter: blur(0.25px);
-}
-
-/* ---- 胶条和玻璃 ---- */
-
-/* 胶条外面压一圈亮边，是台阶和胶条的接缝 */
-.gasketRim {
-  fill: none;
-  stroke: var(--rim);
-  stroke-width: 7;
-}
-
-/* 胶条画成玻璃轮廓的粗描边，里面一半被玻璃盖住，露出来约 3 个单位 */
-.gasket {
-  fill: var(--gasket);
-  stroke: var(--gasket);
-  stroke-width: 6;
-}
-
-.skyDusk {
-  opacity: var(--dusk);
-}
-
-/* 玻璃内沿一圈暗边 */
-.glassEdge {
-  fill: none;
-  stroke: rgb(20 26 50);
-  stroke-opacity: 0.28;
-  stroke-width: 2.2;
-  filter: blur(0.6px);
-}
-
-/* 玻璃上的斜向反光 */
-.sheen {
-  opacity: var(--sheen);
-}
-
-/* 玻璃右下内沿一道细反光 */
-.glassGlint {
-  fill: none;
-  stroke: #fff;
-  stroke-opacity: 0.55;
-  stroke-width: 0.9;
-  transform: translate(-0.5px, -0.6px);
-  filter: blur(0.3px);
-}
-
-/* ---- 遮光板：整块随 --p 下移，行程 124 个单位 ---- */
+/* The shade and the shadow it casts on the glass. Moves down with --p, travel 124 */
 .shade {
+  top: -124px;
+  left: 0;
+  width: 104px;
+  height: 150px;
+  background-position: -150px -148px;
   transform: translateY(calc(var(--p) * 124px));
   transition: transform 0.25s ease;
 }
 
-.shadePanel {
-  stroke: var(--cast);
-  stroke-opacity: 0.45;
-  stroke-width: 0.6;
-  filter: drop-shadow(0 1.6px 1.4px color-mix(in srgb, var(--cast) 42%, transparent));
-}
-
-/* 把手：亮棱上方一条指槽，槽内压暗，下沿一道亮边。宽度约占遮光板的四成，在页面实际大小下也看得出 */
-.shadeGrip {
-  fill: var(--cast);
-  fill-opacity: 0.34;
-  stroke: var(--cast);
-  stroke-opacity: 0.45;
-  stroke-width: 0.5;
-  filter: drop-shadow(0 0.7px 0 var(--rim));
-}
-
-/* 下沿上方的一道亮棱 */
-.shadeLip {
-  fill: none;
-  stroke: var(--rim);
-  stroke-linecap: round;
-  stroke-width: 0.9;
+/* The housing covers the shade. The tile is larger than the button: the rest is the shadow on the wall */
+.housing {
+  top: -10px;
+  left: -14px;
+  width: 148px;
+  height: 200px;
 }
 
 /* 悬停时遮光板往下探一点，提示可以拉。只给有悬停能力的设备：触屏点过之后 :hover 会粘住不放 */
@@ -329,6 +347,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sky,
+  .clouds,
+  .puffs {
+    animation: none;
+  }
+
   .shade {
     transition: none;
   }
